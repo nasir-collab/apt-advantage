@@ -2067,24 +2067,35 @@ const HomePage = ({
                   key={idx}
                   type="button"
                   onClick={() => navigate(item.page)}
-                  className="group relative text-left rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 hover:border-sky-300/60 p-4 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg hover:shadow-black/25 flex flex-col justify-between cursor-pointer"
+                  className="group relative overflow-hidden text-left rounded-2xl bg-white/[0.06] hover:bg-[#00597B] border border-white/15 hover:border-sky-300 p-4 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] shadow-sm hover:shadow-[0_16px_32px_-8px_rgba(0,150,200,0.45)] flex flex-col justify-between cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00597B] to-[#194061] border border-sky-300/25 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                  {/* Animated top accent line */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-sky-300 via-white to-sky-300 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
+                  />
+                  {/* Diagonal sheen sweep on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-0 group-hover:translate-x-[350%] transition-transform duration-700 ease-out"
+                  />
+
+                  <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00597B] to-[#194061] group-hover:from-white group-hover:to-sky-50 border border-sky-300/25 group-hover:border-white text-white group-hover:text-[#00597B] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="font-mono-code text-[10px] font-bold tracking-wider text-sky-200 bg-[#00597B]/50 border border-sky-300/25 px-2 py-0.5 rounded-md">
+                    <span className="font-mono-code text-[10px] font-bold tracking-wider text-sky-200 group-hover:text-white bg-[#00597B]/50 group-hover:bg-white/20 border border-sky-300/25 group-hover:border-white/50 px-2 py-0.5 rounded-md transition-colors duration-300">
                       {item.stat}
                     </span>
                   </div>
 
-                  <div>
-                    <div className="text-[13px] font-extrabold text-white leading-snug group-hover:text-sky-100 transition">
+                  <div className="relative z-10">
+                    <div className="text-[13px] font-extrabold text-white leading-snug transition-colors duration-200">
                       {item.label}
                     </div>
-                    <div className="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-300">
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-300 group-hover:text-sky-100 transition-colors duration-200">
                       <span className="truncate">{item.sub}</span>
-                      <ArrowRight className="w-3 h-3 text-sky-300 shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                      <ArrowRight className="w-3.5 h-3.5 text-sky-300 group-hover:text-white shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
                     </div>
                   </div>
                 </button>
