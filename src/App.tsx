@@ -2013,16 +2013,53 @@ const HomePage = ({
           </button>
         </div>
 
-        {/* Clean 6-Pillar Trust Strip directly below the Slider */}
-        <div className="bg-[#FAF9F6] border-t border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {/* Premium 6-Pillar Aviation Showcase Band directly below the Slider */}
+        <div className="relative bg-[#0F2840] border-t-2 border-[#00597B] overflow-hidden">
+          <div className="absolute inset-0 apt-wing-pattern pointer-events-none opacity-45" />
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
             {[
-              { icon: Briefcase, label: '100% Placement Assistance', page: 'placements' as PageId },
-              { icon: Globe, label: 'Thailand Immersion', page: 'thailand' as PageId },
-              { icon: Compass, label: 'APT 360 Practical Lab', page: 'apt360' as PageId },
-              { icon: Award, label: 'Scholarships & EMIs', page: 'fees' as PageId },
-              { icon: Clock, label: 'Short-Duration Diplomas', page: 'courses' as PageId },
-              { icon: Plane, label: 'Intl. Paid Internships', page: 'internship' as PageId },
+              {
+                icon: Briefcase,
+                stat: '100%',
+                label: 'Placement Assistance',
+                sub: 'Dedicated Cell • Est. 2010',
+                page: 'placements' as PageId,
+              },
+              {
+                icon: Globe,
+                stat: 'GLOBAL',
+                label: 'Thailand Immersion',
+                sub: 'International Exposure',
+                page: 'thailand' as PageId,
+              },
+              {
+                icon: Compass,
+                stat: '360°',
+                label: 'APT 360 Practical Lab',
+                sub: '6 Hands-On Studios',
+                page: 'apt360' as PageId,
+              },
+              {
+                icon: Award,
+                stat: 'EMIs',
+                label: 'Scholarships & Fees',
+                sub: 'Merit & Parent-Friendly',
+                page: 'fees' as PageId,
+              },
+              {
+                icon: Clock,
+                stat: '7–11 MO',
+                label: 'Fast-Track Diplomas',
+                sub: '4 Job-Ready Tracks',
+                page: 'courses' as PageId,
+              },
+              {
+                icon: Plane,
+                stat: 'PAID',
+                label: 'Intl. Internships',
+                sub: 'Global Work Credentials',
+                page: 'internship' as PageId,
+              },
             ].map((item, idx) => {
               const Icon = item.icon;
               return (
@@ -2030,14 +2067,26 @@ const HomePage = ({
                   key={idx}
                   type="button"
                   onClick={() => navigate(item.page)}
-                  className="flex items-center gap-2.5 text-left group cursor-pointer"
+                  className="group relative text-left rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 hover:border-sky-300/60 p-4 transition-all duration-200 hover:-translate-y-1 shadow-sm hover:shadow-lg hover:shadow-black/25 flex flex-col justify-between cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:border-[#00597B] flex items-center justify-center shrink-0 text-[#00597B] transition">
-                    <Icon className="w-4 h-4" />
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00597B] to-[#194061] border border-sky-300/25 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="font-mono-code text-[10px] font-bold tracking-wider text-sky-200 bg-[#00597B]/50 border border-sky-300/25 px-2 py-0.5 rounded-md">
+                      {item.stat}
+                    </span>
                   </div>
-                  <span className="text-xs font-semibold leading-tight text-[#112A42] group-hover:text-[#00597B] transition">
-                    {item.label}
-                  </span>
+
+                  <div>
+                    <div className="text-[13px] font-extrabold text-white leading-snug group-hover:text-sky-100 transition">
+                      {item.label}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-300">
+                      <span className="truncate">{item.sub}</span>
+                      <ArrowRight className="w-3 h-3 text-sky-300 shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                  </div>
                 </button>
               );
             })}
