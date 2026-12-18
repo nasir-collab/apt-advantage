@@ -35,7 +35,9 @@ import {
   Eye,
   EyeOff,
   Check,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Plus,
+  Minus,
 } from 'lucide-react';
 
 type PageId =
@@ -56,6 +58,7 @@ type ModalType = 'enquiry' | 'scholarship' | 'brochure' | 'callback' | 'video';
 interface TestimonialItem {
   id: number;
   name: string;
+  initials: string;
   course: string;
   role: string;
   quote: string;
@@ -76,20 +79,21 @@ type OpenModalFn = (type?: ModalType, defaultCourse?: string, payload?: Testimon
 
 // ============================================================================
 // 1. CMS-READY STRUCTURED DATA LAYER
-// Organized cleanly for seamless headless CMS integration later.
 // ============================================================================
 
 const SITE_CONFIG = {
   brandName: 'APT Advantage',
   legalName: 'Applied Professional Training',
-  tagline: 'Your Gateway to Global Careers in Aviation, Travel & Hospitality.',
+  tagline: 'Aviation | Travel | Hospitality',
+  heroEyebrow: 'CCU • Park Street, Kolkata • Est. 2010',
   established: '2010',
   city: 'Kolkata',
   address: '53A, Arihant Building, 5th Floor, Mirza Ghalib St, Park Street Area, Kolkata, West Bengal 700016',
   shortAddress: 'Park Street, Kolkata',
   phoneDisplay: '+91 81009 44668',
   phoneHref: 'tel:+918100944668',
-  whatsappHref: 'https://wa.me/918100944668?text=Hello%20APT%20Advantage%2C%20I%20would%20like%20to%20enquire%20about%20your%20diploma%20programmes.',
+  whatsappHref:
+    'https://wa.me/918100944668?text=Hello%20APT%20Advantage%2C%20I%20would%20like%20to%20enquire%20about%20your%20diploma%20programmes.',
   email: 'admissions@aptadvantage.com',
   hours: 'Mon – Sat: 10:00 AM – 6:30 PM',
 };
@@ -106,11 +110,11 @@ const IMAGES = {
   thailand3: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=80',
   internship: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80',
   campus: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
-  training: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80',
 };
 
 const USPS_DATA: Array<{
   id: string;
+  num: string;
   badge: string;
   title: string;
   shortDesc: string;
@@ -121,9 +125,11 @@ const USPS_DATA: Array<{
 }> = [
   {
     id: 'placement',
+    num: '01',
     badge: 'Since 2010',
     title: '100% Placement Assistance',
-    shortDesc: 'Dedicated placement cell supporting students from CV building to airline & hospitality interviews since 2010.',
+    shortDesc:
+      'Dedicated placement cell supporting students from CV building to airline, airport & 5-star hospitality interviews since 2010.',
     icon: Briefcase,
     ctaText: 'Explore Placements',
     targetPage: 'placements',
@@ -131,9 +137,11 @@ const USPS_DATA: Array<{
   },
   {
     id: 'thailand',
+    num: '02',
     badge: 'Global Exposure',
     title: 'Thailand International Immersion',
-    shortDesc: 'Signature international exposure programme combining practical hospitality learning with global cultural immersion.',
+    shortDesc:
+      'Signature international exposure programme combining practical hospitality learning with global cultural immersion.',
     icon: Globe,
     ctaText: 'View Thailand Programme',
     targetPage: 'thailand',
@@ -141,9 +149,11 @@ const USPS_DATA: Array<{
   },
   {
     id: 'apt360',
+    num: '03',
     badge: 'Practical Mastery',
     title: 'APT 360 Practical Skill Modules',
-    shortDesc: 'Hands-on training beyond textbooks: GDS/Galileo, First Aid, Swimming Certification, Grooming & Cabin Simulation.',
+    shortDesc:
+      'Hands-on training beyond textbooks: GDS/Galileo, First Aid, Swimming Certification, Grooming & Cabin Simulation.',
     icon: Compass,
     ctaText: 'Explore APT 360',
     targetPage: 'apt360',
@@ -151,9 +161,11 @@ const USPS_DATA: Array<{
   },
   {
     id: 'affordable',
+    num: '04',
     badge: 'Transparent & Accessible',
     title: 'Affordable Fees, Scholarships & EMIs',
-    shortDesc: 'Career-focused education designed for students and parents with transparent fee counselling, merit scholarships & EMIs.',
+    shortDesc:
+      'Career-focused education designed for students and parents with transparent fee counselling, merit scholarships & EMIs.',
     icon: Award,
     ctaText: 'Check Scholarship',
     targetPage: 'fees',
@@ -161,6 +173,7 @@ const USPS_DATA: Array<{
   },
   {
     id: 'diplomas',
+    num: '05',
     badge: 'Fast-Track Tracks',
     title: 'Short-Duration, Flexible Diplomas',
     shortDesc: 'Four focused diploma tracks (provisional 7 to 11 months) tailored for Class 12 pass-outs and graduates.',
@@ -171,6 +184,7 @@ const USPS_DATA: Array<{
   },
   {
     id: 'internship',
+    num: '06',
     badge: 'Industry Readiness',
     title: 'International Paid Internship',
     shortDesc: 'Structured international workplace exposure opportunities to build global hospitality and service credentials.',
@@ -185,6 +199,7 @@ const COURSES_DATA = [
   {
     id: 'dasm',
     code: 'DASM',
+    shortTag: 'Flagship All-Rounder',
     title: 'Diploma in Advanced Service Management',
     duration: '11 Months',
     durationProvisional: true,
@@ -209,16 +224,37 @@ const COURSES_DATA = [
     ],
     apt360Included: ['GDS / Galileo', 'First Aid', 'Swimming Certification', 'Grooming Studio', 'Cabin Simulation', 'Mock HR Interviews'],
     curriculum: [
-      { module: 'Module 1', title: 'Aviation Industry & In-Flight Service Excellence', topics: 'Aircraft familiarisation, passenger safety protocols, service etiquette, and emergency handling.' },
-      { module: 'Module 2', title: 'Airport Ground Handling & Terminal Operations', topics: 'Check-in procedures, boarding gates, baggage handling, and VIP lounge management.' },
-      { module: 'Module 3', title: 'Hospitality & Luxury Guest Management', topics: 'Front office operations, F&B service standards, and international guest relations.' },
-      { module: 'Module 4', title: 'Global Distribution System (GDS / Galileo)', topics: 'Live reservation systems, itinerary building, fare calculation, and e-ticketing.' },
-      { module: 'Module 5', title: 'APT 360 Grooming, Communication & Thailand Immersion', topics: 'Voice modulation, airline interview readiness, and international cultural exposure.' },
+      {
+        module: 'Module 01',
+        title: 'Aviation Industry & In-Flight Service Excellence',
+        topics: 'Aircraft familiarisation, passenger safety protocols, service etiquette, and emergency handling.',
+      },
+      {
+        module: 'Module 02',
+        title: 'Airport Ground Handling & Terminal Operations',
+        topics: 'Check-in procedures, boarding gates, baggage handling, and VIP lounge management.',
+      },
+      {
+        module: 'Module 03',
+        title: 'Hospitality & Luxury Guest Management',
+        topics: 'Front office operations, F&B service standards, and international guest relations.',
+      },
+      {
+        module: 'Module 04',
+        title: 'Global Distribution System (GDS / Galileo)',
+        topics: 'Live reservation systems, itinerary building, fare calculation, and e-ticketing.',
+      },
+      {
+        module: 'Module 05',
+        title: 'APT 360 Grooming, Communication & Thailand Immersion',
+        topics: 'Voice modulation, airline interview readiness, and international cultural exposure.',
+      },
     ],
   },
   {
     id: 'datm',
     code: 'DATM',
+    shortTag: 'Ground & Ticketing',
     title: 'Diploma in Airport & Travel Management',
     duration: '7 Months',
     durationProvisional: true,
@@ -243,15 +279,32 @@ const COURSES_DATA = [
     ],
     apt360Included: ['GDS / Galileo', 'First Aid', 'Grooming Studio', 'Mock HR Interviews'],
     curriculum: [
-      { module: 'Module 1', title: 'Airport Operations & Passenger Handling', topics: 'Check-in counters, DCS basics, boarding procedures, and special assistance handling.' },
-      { module: 'Module 2', title: 'GDS / Galileo & Airfare Ticketing', topics: 'PNR creation, fare rules, re-issuance, and global airline coding.' },
-      { module: 'Module 3', title: 'Tourism Geography & Itinerary Planning', topics: 'Domestic & international destinations, visa documentation, and tour packaging.' },
-      { module: 'Module 4', title: 'Professional Communication & Interview Prep', topics: 'Corporate grooming, airport HR rounds, and customer conflict resolution.' },
+      {
+        module: 'Module 01',
+        title: 'Airport Operations & Passenger Handling',
+        topics: 'Check-in counters, DCS basics, boarding procedures, and special assistance handling.',
+      },
+      {
+        module: 'Module 02',
+        title: 'GDS / Galileo & Airfare Ticketing',
+        topics: 'PNR creation, fare rules, re-issuance, and global airline coding.',
+      },
+      {
+        module: 'Module 03',
+        title: 'Tourism Geography & Itinerary Planning',
+        topics: 'Domestic & international destinations, visa documentation, and tour packaging.',
+      },
+      {
+        module: 'Module 04',
+        title: 'Professional Communication & Interview Prep',
+        topics: 'Corporate grooming, airport HR rounds, and customer conflict resolution.',
+      },
     ],
   },
   {
     id: 'dcct',
     code: 'DCCT',
+    shortTag: 'In-Flight Specialist',
     title: 'Diploma in Cabin Crew Training',
     duration: '9 Months',
     durationProvisional: true,
@@ -276,15 +329,32 @@ const COURSES_DATA = [
     ],
     apt360Included: ['First Aid', 'Swimming Certification', 'Grooming Studio', 'Cabin Simulation', 'Mock HR Interviews'],
     curriculum: [
-      { module: 'Module 1', title: 'Cabin Crew Roles, Safety & Emergency Procedures', topics: 'Safety demonstrations, evacuation drills, decompression, and regulatory compliance.' },
-      { module: 'Module 2', title: 'In-Flight Hospitality & Meal Service', topics: 'Galley management, business & economy class service, and VIP passenger care.' },
-      { module: 'Module 3', title: 'Aviation First Aid & Swimming Certification', topics: 'CPR, in-flight medical emergencies, and water survival confidence.' },
-      { module: 'Module 4', title: 'Personal Branding, Styling & Airline Interviews', topics: 'Uniform presentation, makeup/grooming standards, group discussions, and PI rounds.' },
+      {
+        module: 'Module 01',
+        title: 'Cabin Crew Roles, Safety & Emergency Procedures',
+        topics: 'Safety demonstrations, evacuation drills, decompression, and regulatory compliance.',
+      },
+      {
+        module: 'Module 02',
+        title: 'In-Flight Hospitality & Meal Service',
+        topics: 'Galley management, business & economy class service, and VIP passenger care.',
+      },
+      {
+        module: 'Module 03',
+        title: 'Aviation First Aid & Swimming Certification',
+        topics: 'CPR, in-flight medical emergencies, and water survival confidence.',
+      },
+      {
+        module: 'Module 04',
+        title: 'Personal Branding, Styling & Airline Interviews',
+        topics: 'Uniform presentation, makeup/grooming standards, group discussions, and PI rounds.',
+      },
     ],
   },
   {
     id: 'dhotm',
     code: 'DHOTM',
+    shortTag: '5-Star Hospitality',
     title: 'Diploma in Hotel Operation & Travel Management',
     duration: '7 Months',
     durationProvisional: true,
@@ -309,10 +379,26 @@ const COURSES_DATA = [
     ],
     apt360Included: ['GDS / Galileo', 'First Aid', 'Grooming Studio', 'Mock HR Interviews'],
     curriculum: [
-      { module: 'Module 1', title: 'Hotel Front Office & Reservation Management', topics: 'Check-in/out cycles, property management systems, and guest loyalty.' },
-      { module: 'Module 2', title: 'Food & Beverage Service Excellence', topics: 'Fine dining etiquette, banquet operations, and beverage knowledge.' },
-      { module: 'Module 3', title: 'Travel & Hospitality Synergy', topics: 'Concierge services, corporate travel desks, and destination hospitality.' },
-      { module: 'Module 4', title: 'Grooming, Etiquette & Placement Readiness', topics: 'Body language, hospitality interviews, and resume craftsmanship.' },
+      {
+        module: 'Module 01',
+        title: 'Hotel Front Office & Reservation Management',
+        topics: 'Check-in/out cycles, property management systems, and guest loyalty.',
+      },
+      {
+        module: 'Module 02',
+        title: 'Food & Beverage Service Excellence',
+        topics: 'Fine dining etiquette, banquet operations, and beverage knowledge.',
+      },
+      {
+        module: 'Module 03',
+        title: 'Travel & Hospitality Synergy',
+        topics: 'Concierge services, corporate travel desks, and destination hospitality.',
+      },
+      {
+        module: 'Module 04',
+        title: 'Grooming, Etiquette & Placement Readiness',
+        topics: 'Body language, hospitality interviews, and resume craftsmanship.',
+      },
     ],
   },
 ];
@@ -320,55 +406,71 @@ const COURSES_DATA = [
 const APT360_MODULES = [
   {
     id: 'gds',
+    code: 'LAB 01',
     title: 'GDS / Galileo Ticketing',
     subtitle: 'Global Distribution System Lab',
     icon: Laptop,
-    description: 'Hands-on computerised reservation training on Galileo GDS so students master live airline bookings, PNR creation, fare quotes, and itinerary management.',
-    outcomes: ['Live PNR & e-ticketing proficiency', 'IATA airport & airline coding mastery', 'Ready for travel agency & airline desks'],
+    description:
+      'Hands-on computerised reservation training on Galileo GDS so students master live airline bookings, PNR creation, fare quotes, and itinerary management.',
+    outcomes: [
+      'Live PNR & e-ticketing proficiency',
+      'IATA airport & airline coding mastery',
+      'Ready for travel agency & airline desks',
+    ],
     readinessTag: 'Technical Core',
   },
   {
     id: 'firstaid',
+    code: 'LAB 02',
     title: 'Aviation First Aid',
     subtitle: 'Emergency Medical Readiness',
     icon: HeartPulse,
-    description: 'Practical first-aid and emergency response training designed for in-flight and airport environments, equipping students to handle passenger health situations calmly.',
+    description:
+      'Practical first-aid and emergency response training designed for in-flight and airport environments, equipping students to handle passenger health situations calmly.',
     outcomes: ['CPR & basic life support fundamentals', 'In-flight medical incident protocols', 'Certified safety confidence'],
     readinessTag: 'Safety Certified',
   },
   {
     id: 'swimming',
+    code: 'LAB 03',
     title: 'Swimming Certification',
     subtitle: 'Water Survival & Confidence',
     icon: Waves,
-    description: 'Essential swimming training and certification for cabin crew aspirants, helping students meet key domestic and international airline water-safety prerequisites.',
+    description:
+      'Essential swimming training and certification for cabin crew aspirants, helping students meet key domestic and international airline water-safety prerequisites.',
     outcomes: ['Structured pool training sessions', 'Water treading & safety confidence', 'Cabin crew recruitment readiness'],
     readinessTag: 'Cabin Crew Must-Have',
   },
   {
     id: 'grooming',
+    code: 'LAB 04',
     title: 'Grooming & Styling Studio',
     subtitle: 'Executive Presence & Etiquette',
     icon: Sparkles,
-    description: 'Dedicated personal presentation coaching covering airline-standard attire, skincare, makeup/hair styling, posture, dining etiquette, and confident body language.',
+    description:
+      'Dedicated personal presentation coaching covering airline-standard attire, skincare, makeup/hair styling, posture, dining etiquette, and confident body language.',
     outcomes: ['Airline & 5-star hotel grooming standards', 'Poise, posture & eye-contact mastery', 'Personal brand transformation'],
     readinessTag: 'Signature Polish',
   },
   {
     id: 'cabin',
+    code: 'LAB 05',
     title: 'Aircraft Cabin Simulation',
     subtitle: 'Practical In-Flight Drills',
     icon: Plane,
-    description: 'Simulated cabin service practice where students rehearse passenger boarding, safety announcements, trolley service, and handling difficult scenarios.',
+    description:
+      'Simulated cabin service practice where students rehearse passenger boarding, safety announcements, trolley service, and handling difficult scenarios.',
     outcomes: ['Real-world service flow rehearsal', 'PA announcement & voice modulation', 'Teamwork under pressure'],
     readinessTag: 'Hands-On Lab',
   },
   {
     id: 'mockhr',
+    code: 'LAB 06',
     title: 'Mock Airline HR Interviews',
     subtitle: 'Recruiter-Style Assessments',
     icon: UserCheck,
-    description: 'Repeated mock group discussions, one-on-one HR interviews, and psychometric readiness sessions led by industry-experienced trainers.',
+    description:
+      'Repeated mock group discussions, one-on-one HR interviews, and psychometric readiness sessions led by industry-experienced trainers.',
     outcomes: ['Structured CV & portfolio review', 'Group discussion leadership tactics', 'Eliminates interview anxiety'],
     readinessTag: 'Placement Bridge',
   },
@@ -410,9 +512,11 @@ const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: 1,
     name: 'Ananya Chatterjee',
+    initials: 'AC',
     course: 'DASM',
     role: 'Guest Services Associate (Sample Alumni Outcome)',
-    quote: 'APT Advantage transformed my confidence. The APT 360 grooming studio, mock HR interviews, and the Thailand Immersion exposure gave me a real edge during my interviews.',
+    quote:
+      'APT Advantage transformed my confidence. The APT 360 grooming studio, mock HR interviews, and the Thailand Immersion exposure gave me a real edge during my interviews.',
     rating: 5,
     videoDuration: '1:45',
     provisional: true,
@@ -420,9 +524,11 @@ const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: 2,
     name: 'Rohit Sen',
+    initials: 'RS',
     course: 'DATM',
     role: 'Airport Customer Service Executive (Sample Alumni Outcome)',
-    quote: 'Learning live GDS/Galileo ticketing alongside airport terminal procedures made my transition into airport operations smooth. The faculty at Park Street is genuinely supportive.',
+    quote:
+      'Learning live GDS/Galileo ticketing alongside airport terminal procedures made my transition into airport operations smooth. The faculty at Park Street is genuinely supportive.',
     rating: 5,
     videoDuration: '2:10',
     provisional: true,
@@ -430,9 +536,11 @@ const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: 3,
     name: 'Priyanka Das',
+    initials: 'PD',
     course: 'DCCT',
     role: 'Cabin Crew Aspirant & Graduate (Sample Alumni Outcome)',
-    quote: 'From swimming certification and aviation first aid to daily voice modulation drills, APT prepares you for what airlines actually look for—not just textbook theory.',
+    quote:
+      'From swimming certification and aviation first aid to daily voice modulation drills, APT prepares you for what airlines actually look for—not just textbook theory.',
     rating: 5,
     videoDuration: '1:55',
     provisional: true,
@@ -440,9 +548,11 @@ const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: 4,
     name: 'Subhamoy Roy',
+    initials: 'SR',
     course: 'DHOTM',
     role: 'Front Office Executive, Luxury Hospitality (Sample Alumni Outcome)',
-    quote: 'My parents were impressed by the transparent fee counselling and EMI support. Within months of completing my diploma, the placement cell helped me crack my dream hotel role.',
+    quote:
+      'My parents were impressed by the transparent fee counselling and EMI support. Within months of completing my diploma, the placement cell helped me crack my dream hotel role.',
     rating: 5,
     videoDuration: '2:05',
     provisional: true,
@@ -506,42 +616,49 @@ const INTERNSHIP_CRITERIA = [
 ];
 
 // ============================================================================
-// 2. REUSABLE UI PRIMITIVES & BRAND ASSETS
+// 2. AUTHENTIC BRAND IDENTITY & REUSABLE UI PRIMITIVES
 // ============================================================================
 
 /**
- * Custom APT Advantage Brand Emblem + Wordmark (Deep Navy + Champagne Gold)
+ * Official APT Advantage Logo (extracted clean PNG from user-provided brand mark)
+ * On dark backgrounds, renders inside a clean white architectural badge so
+ * the true #194061 navy monolith & #00597B teal APT wordmark stay 100% legible.
  */
-const AptLogo = ({ darkText = true }: { darkText?: boolean }) => (
-  <div className="flex items-center gap-3 select-none">
-    <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#132D52] border border-[#C89B3C]/50 shadow-md">
-      <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" aria-hidden="true">
-        <path
-          d="M5 24L18 7L31 24H25.5L18 13.8L10.5 24H5Z"
-          fill="#D9B25F"
+const AptLogo = ({ onDark = false, size = 'md' }: { onDark?: boolean; size?: 'sm' | 'md' | 'lg' }) => {
+  const heightClass = size === 'sm' ? 'h-9' : size === 'lg' ? 'h-12' : 'h-10 sm:h-11';
+  if (onDark) {
+    return (
+      <div className="inline-flex items-center bg-white rounded-xl px-3.5 py-2 shadow-sm border border-white/20 select-none">
+        <img
+          src="/apt-logo.png"
+          alt="APT — Aviation | Travel | Hospitality"
+          className={`${heightClass} w-auto object-contain`}
         />
-        <path
-          d="M11 26.5C15.5 23.5 22.5 22.5 30 23.5"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
-    <div className="leading-tight">
-      <div className={`font-bold tracking-tight text-lg ${darkText ? 'text-[#0B1F3A]' : 'text-white'}`}>
-        APT <span className="text-[#C89B3C]">ADVANTAGE</span>
       </div>
-      <div className={`text-[10px] uppercase tracking-[0.16em] font-medium ${darkText ? 'text-[#475569]' : 'text-slate-300'}`}>
-        Est. 2010 • Kolkata
-      </div>
+    );
+  }
+  return (
+    <div className="inline-flex items-center select-none">
+      <img
+        src="/apt-logo.png"
+        alt="APT — Aviation | Travel | Hospitality"
+        className={`${heightClass} w-auto object-contain`}
+      />
     </div>
-  </div>
-);
+  );
+};
 
 /**
- * Prototype Audit Badge: Visible only when "Prototype Audit Mode" is enabled.
+ * Custom 3-stripe diagonal wing-streak graphic echoing the official APT logo
  */
+const WingStreakAccent = ({ className = 'w-14 h-8', light = false }: { className?: string; light?: boolean }) => (
+  <svg viewBox="0 0 80 44" fill="none" className={className} aria-hidden="true">
+    <path d="M2 6L62 36" stroke={light ? '#FFFFFF' : '#00597B'} strokeWidth="4" strokeLinecap="round" opacity={light ? 0.35 : 0.9} />
+    <path d="M8 16L58 41" stroke={light ? '#7DD3FC' : '#194061'} strokeWidth="3.2" strokeLinecap="round" opacity={light ? 0.55 : 0.85} />
+    <path d="M14 26L46 42" stroke={light ? '#FFFFFF' : '#00597B'} strokeWidth="2.5" strokeLinecap="round" opacity={light ? 0.25 : 0.6} />
+  </svg>
+);
+
 const AuditBadge = ({
   auditMode,
   type = 'verified',
@@ -555,7 +672,7 @@ const AuditBadge = ({
   const isVerified = type === 'verified';
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border align-middle ml-1.5 ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border align-middle ml-2 ${
         isVerified
           ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
           : 'bg-amber-50 text-amber-800 border-amber-300'
@@ -567,15 +684,12 @@ const AuditBadge = ({
   );
 };
 
-/**
- * Image component with graceful gradient fallback so visuals never break.
- */
 const SafeImage = ({ src, alt, className = '' }: { src: string; alt: string; className?: string }) => {
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
     return (
       <div
-        className={`bg-gradient-to-br from-[#0B1F3A] via-[#132D52] to-[#1E3A63] flex items-center justify-center text-[#D9B25F]/60 ${className}`}
+        className={`bg-gradient-to-br from-[#194061] to-[#00597B] flex items-center justify-center text-white/60 ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -583,25 +697,18 @@ const SafeImage = ({ src, alt, className = '' }: { src: string; alt: string; cla
       </div>
     );
   }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className={className}
-    />
-  );
+  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={className} />;
 };
 
 /**
- * Reusable Section Header
+ * Editorial Section Header (left-aligned or split-friendly, zero cookie-cutter dot pills)
  */
 const SectionHeader = ({
   eyebrow,
   title,
+  accentWord,
   subtitle,
-  align = 'center',
+  align = 'left',
   light = false,
   auditMode = false,
   auditType,
@@ -609,6 +716,7 @@ const SectionHeader = ({
 }: {
   eyebrow?: string;
   title: string;
+  accentWord?: string;
   subtitle?: string;
   align?: 'center' | 'left';
   light?: boolean;
@@ -616,21 +724,37 @@ const SectionHeader = ({
   auditType?: 'verified' | 'provisional';
   auditLabel?: string;
 }) => (
-  <div className={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : 'text-left'} mb-12`}>
+  <div className={`${align === 'center' ? 'max-w-2xl mx-auto text-center' : 'max-w-3xl text-left'} mb-11`}>
     {eyebrow && (
-      <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C89B3C]/15 border border-[#C89B3C]/30 mb-4">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#C89B3C]" />
-        <span className={`text-xs font-semibold uppercase tracking-[0.14em] ${light ? 'text-[#D9B25F]' : 'text-[#9A7222]'}`}>
+      <div className={`inline-flex items-center gap-2.5 mb-3 ${align === 'center' ? 'justify-center' : ''}`}>
+        <span className={`h-[2px] w-7 ${light ? 'bg-sky-300' : 'bg-[#00597B]'}`} />
+        <span
+          className={`font-mono-code text-[11px] font-semibold uppercase tracking-[0.18em] ${
+            light ? 'text-sky-200' : 'text-[#00597B]'
+          }`}
+        >
           {eyebrow}
         </span>
       </div>
     )}
-    <h2 className={`text-3xl sm:text-4xl font-bold tracking-tight leading-tight ${light ? 'text-white' : 'text-[#0B1F3A]'}`}>
+    <h2
+      className={`text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] ${
+        light ? 'text-white' : 'text-[#112A42]'
+      }`}
+    >
       {title}
+      {accentWord && (
+        <>
+          {' '}
+          <span className={`font-serif-accent italic font-semibold ${light ? 'text-sky-200' : 'text-[#00597B]'}`}>
+            {accentWord}
+          </span>
+        </>
+      )}
       {auditType && <AuditBadge auditMode={auditMode} type={auditType} label={auditLabel} />}
     </h2>
     {subtitle && (
-      <p className={`mt-4 text-base sm:text-lg leading-relaxed ${light ? 'text-slate-300' : 'text-[#475569]'}`}>
+      <p className={`mt-3.5 text-base sm:text-[17px] leading-relaxed ${light ? 'text-slate-200' : 'text-slate-600'}`}>
         {subtitle}
       </p>
     )}
@@ -639,11 +763,10 @@ const SectionHeader = ({
 
 // ============================================================================
 // 3. GLOBAL ENQUIRY FORM & MODAL SYSTEM
-// Clearly separates prototype interactions from live CRM/payment backends.
 // ============================================================================
 
 const EnquiryFormCore = ({
-  mode = 'enquiry', // 'enquiry' | 'scholarship' | 'brochure' | 'callback'
+  mode = 'enquiry',
   defaultCourse = '',
   onSuccessClose,
   compact = false,
@@ -696,31 +819,31 @@ const EnquiryFormCore = ({
 
   if (submitted) {
     return (
-      <div className="bg-[#F4F7FB] border border-[#0B1F3A]/10 rounded-2xl p-6 text-center">
+      <div className="bg-[#FAF9F6] border border-slate-200 rounded-2xl p-6 text-center">
         <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <h4 className="text-xl font-bold text-[#0B1F3A]">
+        <h4 className="text-xl font-bold text-[#194061]">
           {mode === 'brochure'
             ? 'Brochure Request Recorded (Prototype)'
             : mode === 'scholarship'
             ? 'Scholarship Assessment Request Recorded'
             : 'Enquiry Received (Prototype Demo)'}
         </h4>
-        <p className="mt-2 text-sm text-[#475569] max-w-md mx-auto">
-          Thank you, <span className="font-semibold text-[#0B1F3A]">{form.name}</span>. Your interest in{' '}
-          <span className="font-semibold text-[#0B1F3A]">{form.course}</span> has been validated in this frontend prototype.
+        <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+          Thank you, <span className="font-semibold text-[#194061]">{form.name}</span>. Your interest in{' '}
+          <span className="font-semibold text-[#00597B]">{form.course}</span> has been validated in this frontend prototype.
         </p>
 
         {mode === 'brochure' && (
-          <div className="mt-4 p-4 rounded-xl bg-white border border-[#C89B3C]/40 text-left">
+          <div className="mt-4 p-4 rounded-xl bg-white border border-[#00597B]/30 text-left">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9A7222]">Prototype Brochure Preview</p>
-                <p className="text-sm font-bold text-[#0B1F3A]">APT Advantage 2026 Diploma Prospectus (PDF)</p>
-                <p className="text-xs text-[#475569]">Includes DASM, DATM, DCCT, DHOTM & APT 360 Overview</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#00597B]">Prototype Brochure Preview</p>
+                <p className="text-sm font-bold text-[#194061]">APT Advantage 2026 Diploma Prospectus (PDF)</p>
+                <p className="text-xs text-slate-600">Includes DASM, DATM, DCCT, DHOTM & APT 360 Overview</p>
               </div>
-              <FileText className="w-8 h-8 text-[#C89B3C] shrink-0" />
+              <FileText className="w-8 h-8 text-[#00597B] shrink-0" />
             </div>
           </div>
         )}
@@ -728,7 +851,8 @@ const EnquiryFormCore = ({
         <div className="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left flex gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
           <span>
-            <strong>Prototype Notice:</strong> No live CRM submission or payment has been processed. For immediate official counselling, call{' '}
+            <strong>Prototype Notice:</strong> No live CRM submission or payment has been processed. For immediate official
+            counselling, call{' '}
             <a href={SITE_CONFIG.phoneHref} className="underline font-semibold">
               {SITE_CONFIG.phoneDisplay}
             </a>{' '}
@@ -752,7 +876,7 @@ const EnquiryFormCore = ({
               setSubmitted(false);
               if (onSuccessClose) onSuccessClose();
             }}
-            className="px-4 py-2.5 rounded-xl bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#132D52] transition"
+            className="px-4 py-2.5 rounded-xl bg-[#194061] text-white text-sm font-semibold hover:bg-[#112A42] transition"
           >
             Done
           </button>
@@ -765,7 +889,7 @@ const EnquiryFormCore = ({
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className={`grid grid-cols-1 ${compact ? '' : 'sm:grid-cols-2'} gap-4`}>
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
             Student Name *
           </label>
           <input
@@ -773,13 +897,13 @@ const EnquiryFormCore = ({
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="e.g., Riya Sen"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
           />
           {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
             Mobile Number (WhatsApp) *
           </label>
           <input
@@ -787,14 +911,14 @@ const EnquiryFormCore = ({
             value={form.mobile}
             onChange={(e) => setForm({ ...form, mobile: e.target.value })}
             placeholder="10-digit mobile number"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
           />
           {errors.mobile && <p className="text-xs text-rose-600 mt-1">{errors.mobile}</p>}
         </div>
 
         {mode !== 'callback' && (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
               Email Address *
             </label>
             <input
@@ -802,20 +926,20 @@ const EnquiryFormCore = ({
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="name@example.com"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
             />
             {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
             Highest Qualification *
           </label>
           <select
             value={form.qualification}
             onChange={(e) => setForm({ ...form, qualification: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
           >
             <option value="">Select qualification</option>
             <option value="Appearing Class 12">Appearing Class 12</option>
@@ -827,13 +951,13 @@ const EnquiryFormCore = ({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
             Preferred Course *
           </label>
           <select
             value={form.course}
             onChange={(e) => setForm({ ...form, course: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
           >
             <option value="">Select diploma programme</option>
             <option value="DASM - Diploma in Advanced Service Management">DASM – Advanced Service Management</option>
@@ -846,13 +970,13 @@ const EnquiryFormCore = ({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#0B1F3A] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#194061] mb-1.5">
             Preferred Contact Time
           </label>
           <select
             value={form.contactTime}
             onChange={(e) => setForm({ ...form, contactTime: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#C89B3C] focus:border-[#C89B3C]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00597B] focus:border-[#00597B]"
           >
             <option value="Morning (10 AM – 12 PM)">Morning (10 AM – 12 PM)</option>
             <option value="Afternoon (12 PM – 4 PM)">Afternoon (12 PM – 4 PM)</option>
@@ -867,10 +991,11 @@ const EnquiryFormCore = ({
             type="checkbox"
             checked={form.consent}
             onChange={(e) => setForm({ ...form, consent: e.target.checked })}
-            className="mt-1 rounded border-slate-300 text-[#0B1F3A] focus:ring-[#C89B3C]"
+            className="mt-1 rounded border-slate-300 text-[#00597B] focus:ring-[#00597B]"
           />
-          <span className="text-xs text-[#475569] leading-relaxed">
-            I authorise APT Advantage (Applied Professional Training), Kolkata to contact me via phone, SMS, WhatsApp, or email regarding courses, scholarships, and admissions.
+          <span className="text-xs text-slate-600 leading-relaxed">
+            I authorise APT Advantage (Applied Professional Training), Kolkata to contact me via phone, SMS, WhatsApp, or
+            email regarding courses, scholarships, and admissions.
           </span>
         </label>
         {errors.consent && <p className="text-xs text-rose-600 mt-1">{errors.consent}</p>}
@@ -878,7 +1003,7 @@ const EnquiryFormCore = ({
 
       <button
         type="submit"
-        className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] hover:from-[#B5892E] hover:to-[#C89B3C] text-[#0B1F3A] font-bold text-sm shadow-lg shadow-[#C89B3C]/20 transition flex items-center justify-center gap-2"
+        className="w-full py-3.5 px-6 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white font-bold text-sm shadow-md shadow-[#00597B]/20 transition flex items-center justify-center gap-2 cursor-pointer"
       >
         {mode === 'scholarship' && 'Check My Scholarship Eligibility'}
         {mode === 'brochure' && 'Unlock Course Brochure'}
@@ -890,9 +1015,6 @@ const EnquiryFormCore = ({
   );
 };
 
-/**
- * Global Modal Manager for Enquiry, Scholarship, Brochure, Callback & Video Preview
- */
 const GlobalModalManager = ({ modalState, onClose }: { modalState: ModalState; onClose: () => void }) => {
   useEffect(() => {
     if (!modalState.open) return;
@@ -937,27 +1059,29 @@ const GlobalModalManager = ({ modalState, onClose }: { modalState: ModalState; o
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F3A]/80 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E253A]/80 backdrop-blur-sm"
       >
-        <div className="relative w-full max-w-2xl rounded-2xl bg-[#0B1F3A] border border-white/15 overflow-hidden shadow-2xl">
+        <div className="relative w-full max-w-2xl rounded-2xl bg-[#194061] border border-white/15 overflow-hidden shadow-2xl">
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="aspect-video bg-gradient-to-br from-[#0B1F3A] via-[#132D52] to-[#1E3A63] flex flex-col items-center justify-center p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#C89B3C]/20 border border-[#C89B3C] flex items-center justify-center text-[#D9B25F] mb-4">
+          <div className="aspect-video bg-gradient-to-br from-[#194061] to-[#00597B] flex flex-col items-center justify-center p-8 text-center">
+            <div className="w-16 h-16 rounded-full bg-white/15 border border-white/40 flex items-center justify-center text-white mb-4">
               <Play className="w-7 h-7 fill-current ml-0.5" />
             </div>
-            <span className="text-xs uppercase tracking-widest text-[#D9B25F] font-semibold">
+            <span className="font-mono-code text-xs uppercase tracking-widest text-sky-200 font-semibold">
               Video Testimonial Preview (Prototype Placeholder)
             </span>
             <h3 className="text-2xl font-bold text-white mt-2">{t?.name}</h3>
-            <p className="text-sm text-slate-300 mt-1">{t?.role} • {t?.course}</p>
-            <p className="mt-4 text-sm text-slate-200 max-w-md italic">"{t?.quote}"</p>
-            <p className="mt-6 text-xs text-slate-400">
+            <p className="text-sm text-sky-100 mt-1">
+              {t?.role} • {t?.course}
+            </p>
+            <p className="mt-4 text-sm text-slate-100 max-w-md italic">"{t?.quote}"</p>
+            <p className="mt-6 text-xs text-sky-200/80">
               Verified student video embed will be connected here via YouTube / Vimeo CMS field.
             </p>
           </div>
@@ -975,31 +1099,27 @@ const GlobalModalManager = ({ modalState, onClose }: { modalState: ModalState; o
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F3A]/75 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E253A]/75 backdrop-blur-sm overflow-y-auto"
     >
       <div className="relative w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-8">
-        <div className="bg-gradient-to-r from-[#0B1F3A] to-[#132D52] px-6 py-5 text-white flex items-start justify-between gap-4">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9B25F]">
+        <div className="bg-[#194061] px-6 py-5 text-white flex items-start justify-between gap-4 relative overflow-hidden">
+          <div className="relative z-10">
+            <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200">
               {meta.eyebrow}
             </span>
             <h3 className="text-xl font-bold mt-1">{meta.title}</h3>
-            <p className="text-xs text-slate-300 mt-1">{meta.subtitle}</p>
+            <p className="text-xs text-slate-200 mt-1">{meta.subtitle}</p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition"
+            className="relative z-10 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="p-6">
-          <EnquiryFormCore
-            mode={modalState.type}
-            defaultCourse={modalState.defaultCourse}
-            onSuccessClose={onClose}
-          />
+          <EnquiryFormCore mode={modalState.type} defaultCourse={modalState.defaultCourse} onSuccessClose={onClose} />
         </div>
       </div>
     </div>
@@ -1017,25 +1137,22 @@ const TopUtilityBar = ({
   auditMode: boolean;
   setAuditMode: React.Dispatch<React.SetStateAction<boolean>>;
 }) => (
-  <div className="bg-[#0B1F3A] text-slate-200 border-b border-white/10 text-xs">
+  <div className="bg-[#194061] text-slate-200 text-xs border-b border-[#0E253A]">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-4">
         <span className="inline-flex items-center gap-1.5 font-medium text-white">
-          <MapPin className="w-3.5 h-3.5 text-[#D9B25F]" />
-          Park Street, Kolkata <span className="text-slate-400">|</span> Est. 2010
+          <MapPin className="w-3.5 h-3.5 text-sky-300" />
+          Park Street, Kolkata <span className="text-white/30">|</span> Est. 2010
         </span>
         <span className="hidden md:inline-flex items-center gap-1.5 text-slate-300">
-          <Clock className="w-3.5 h-3.5 text-[#D9B25F]" />
+          <Clock className="w-3.5 h-3.5 text-sky-300" />
           {SITE_CONFIG.hours}
         </span>
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
-        <a
-          href={SITE_CONFIG.phoneHref}
-          className="inline-flex items-center gap-1.5 hover:text-[#D9B25F] transition font-medium"
-        >
-          <Phone className="w-3.5 h-3.5 text-[#D9B25F]" />
+        <a href={SITE_CONFIG.phoneHref} className="inline-flex items-center gap-1.5 hover:text-white transition font-semibold">
+          <Phone className="w-3.5 h-3.5 text-sky-300" />
           {SITE_CONFIG.phoneDisplay}
         </a>
         <a
@@ -1050,15 +1167,15 @@ const TopUtilityBar = ({
         <button
           type="button"
           onClick={() => setAuditMode(!auditMode)}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium border transition cursor-pointer ${
             auditMode
-              ? 'bg-[#C89B3C] text-[#0B1F3A] border-[#D9B25F]'
-              : 'bg-white/10 text-slate-200 border-white/20 hover:bg-white/15'
+              ? 'bg-amber-300 text-[#112A42] border-amber-200 font-semibold'
+              : 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
           }`}
           title="Toggle Verified APT Data vs. Provisional CMS Content indicators"
         >
           {auditMode ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-          <span>Prototype Audit: {auditMode ? 'ON' : 'OFF'}</span>
+          <span>Audit: {auditMode ? 'ON' : 'OFF'}</span>
         </button>
       </div>
     </div>
@@ -1075,126 +1192,167 @@ const Header = ({
   openModal: OpenModalFn;
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [coursesDropdown, setCoursesDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<'courses' | 'global' | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setCoursesDropdown(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navItems: Array<{ id: PageId; label: string; hasDropdown?: boolean }> = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About APT' },
-    { id: 'courses', label: 'Courses', hasDropdown: true },
-    { id: 'apt360', label: 'APT 360' },
-    { id: 'thailand', label: 'Thailand Immersion' },
-    { id: 'internship', label: 'Intl. Internship' },
-    { id: 'placements', label: 'Placements' },
-    { id: 'fees', label: 'Fees & Scholarships' },
-    { id: 'testimonials', label: 'Testimonials' },
-    { id: 'contact', label: 'Contact' },
-  ];
+  const isGlobalActive = currentPage === 'thailand' || currentPage === 'internship';
+  const isCourseActive = currentPage === 'courses' || currentPage === 'course-detail';
+
+  const linkClass = (active: boolean) =>
+    `px-3 py-2 rounded-lg text-[13px] font-semibold transition whitespace-nowrap cursor-pointer ${
+      active ? 'text-[#00597B] bg-[#E8F3F7]' : 'text-slate-700 hover:text-[#194061] hover:bg-slate-100/80'
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 py-3 gap-4">
+        <div className="flex items-center justify-between py-2.5 gap-4">
           <button
             type="button"
-            onClick={() => navigate('home')}
-            className="text-left focus:outline-none shrink-0"
+            onClick={() => {
+              setOpenMenu(null);
+              navigate('home');
+            }}
+            className="text-left focus:outline-none shrink-0 cursor-pointer"
           >
-            <AptLogo darkText />
+            <AptLogo />
           </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-1" aria-label="Main Navigation">
-            {navItems.map((item) => {
-              if (item.hasDropdown) {
-                const isCourseActive = currentPage === 'courses' || currentPage === 'course-detail';
-                return (
-                  <div key={item.id} className="relative" ref={dropdownRef}>
+          {/* Clean, non-crowded Desktop Navigation (visible lg+) */}
+          <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main Navigation" ref={navRef}>
+            <button type="button" onClick={() => navigate('home')} className={linkClass(currentPage === 'home')}>
+              Home
+            </button>
+            <button type="button" onClick={() => navigate('about')} className={linkClass(currentPage === 'about')}>
+              About
+            </button>
+
+            {/* Courses Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setOpenMenu(openMenu === 'courses' ? null : 'courses')}
+                className={`${linkClass(isCourseActive)} inline-flex items-center gap-1`}
+              >
+                Courses
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openMenu === 'courses' ? 'rotate-180' : ''}`} />
+              </button>
+              {openMenu === 'courses' && (
+                <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-white shadow-xl border border-slate-200 p-2 z-50">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      navigate('courses');
+                    }}
+                    className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#E8F3F7] flex items-center justify-between transition cursor-pointer"
+                  >
+                    <span className="text-xs font-bold text-[#194061]">View All Diploma Programmes</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#00597B]" />
+                  </button>
+                  <div className="my-1.5 border-t border-slate-100" />
+                  {COURSES_DATA.map((c) => (
                     <button
+                      key={c.id}
                       type="button"
-                      onClick={() => setCoursesDropdown(!coursesDropdown)}
-                      className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold transition ${
-                        isCourseActive
-                          ? 'text-[#0B1F3A] bg-[#F4F7FB]'
-                          : 'text-[#475569] hover:text-[#0B1F3A] hover:bg-[#F4F7FB]'
-                      }`}
+                      onClick={() => {
+                        setOpenMenu(null);
+                        navigate('course-detail', c.id);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 transition block cursor-pointer"
                     >
-                      {item.label}
-                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${coursesDropdown ? 'rotate-180' : ''}`} />
-                    </button>
-
-                    {coursesDropdown && (
-                      <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-white shadow-xl border border-slate-200 p-2 z-50">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCoursesDropdown(false);
-                            navigate('courses');
-                          }}
-                          className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#F4F7FB] flex items-center justify-between transition"
-                        >
-                          <span className="text-xs font-bold text-[#0B1F3A]">View All Diploma Programmes</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#C89B3C]" />
-                        </button>
-                        <div className="my-1.5 border-t border-slate-100" />
-                        {COURSES_DATA.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => {
-                              setCoursesDropdown(false);
-                              navigate('course-detail', c.id);
-                            }}
-                            className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F4F7FB] transition block"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#0B1F3A]">{c.code}</span>
-                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#C89B3C]/15 text-[#9A7222]">
-                                {c.duration}
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-[#475569] truncate mt-0.5">{c.title}</div>
-                          </button>
-                        ))}
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono-code text-xs font-bold text-[#00597B]">{c.code}</span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F3F7] text-[#194061]">
+                          {c.duration}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                );
-              }
+                      <div className="text-[11px] text-slate-600 truncate mt-0.5">{c.title}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.id)}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
-                    currentPage === item.id
-                      ? 'text-[#0B1F3A] bg-[#F4F7FB]'
-                      : 'text-[#475569] hover:text-[#0B1F3A] hover:bg-[#F4F7FB]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            <button type="button" onClick={() => navigate('apt360')} className={linkClass(currentPage === 'apt360')}>
+              APT 360
+            </button>
+
+            {/* Global Exposure Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setOpenMenu(openMenu === 'global' ? null : 'global')}
+                className={`${linkClass(isGlobalActive)} inline-flex items-center gap-1`}
+              >
+                Global Exposure
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${openMenu === 'global' ? 'rotate-180' : ''}`} />
+              </button>
+              {openMenu === 'global' && (
+                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-white shadow-xl border border-slate-200 p-2 z-50 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      navigate('thailand');
+                    }}
+                    className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#E8F3F7] transition cursor-pointer block"
+                  >
+                    <div className="text-xs font-bold text-[#194061]">Thailand Immersion Programme</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">International hospitality & cultural learning</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      navigate('internship');
+                    }}
+                    className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#E8F3F7] transition cursor-pointer block"
+                  >
+                    <div className="text-xs font-bold text-[#194061]">International Paid Internship</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">Global workplace exposure framework</div>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('placements')}
+              className={linkClass(currentPage === 'placements')}
+            >
+              Placements
+            </button>
+            <button type="button" onClick={() => navigate('fees')} className={linkClass(currentPage === 'fees')}>
+              Fees & EMIs
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('testimonials')}
+              className={linkClass(currentPage === 'testimonials')}
+            >
+              Stories
+            </button>
+            <button type="button" onClick={() => navigate('contact')} className={linkClass(currentPage === 'contact')}>
+              Contact
+            </button>
           </nav>
 
-          {/* Right CTA & Mobile Menu Trigger */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => openModal('enquiry')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] hover:from-[#B5892E] hover:to-[#C89B3C] text-[#0B1F3A] font-bold text-xs uppercase tracking-wider shadow-md shadow-[#C89B3C]/20 transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white font-bold text-xs tracking-wide shadow-sm transition cursor-pointer"
             >
               Enquire Now
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1204,7 +1362,7 @@ const Header = ({
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle Menu"
-              className="xl:hidden p-2.5 rounded-xl border border-slate-200 text-[#0B1F3A] hover:bg-[#F4F7FB]"
+              className="lg:hidden p-2.5 rounded-xl border border-slate-200 text-[#194061] hover:bg-slate-50 cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -1214,24 +1372,35 @@ const Header = ({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden bg-white border-t border-slate-200 max-h-[80vh] overflow-y-auto shadow-xl">
+        <div className="lg:hidden bg-white border-t border-slate-200 max-h-[80vh] overflow-y-auto shadow-xl">
           <div className="px-4 py-4 space-y-1">
-            {navItems.map((item) => (
-              <div key={item.id}>
+            {([
+              ['home', 'Home'],
+              ['about', 'About APT'],
+              ['courses', 'Diploma Programmes'],
+              ['apt360', 'APT 360 Practical Lab'],
+              ['thailand', 'Thailand Immersion'],
+              ['internship', 'International Paid Internship'],
+              ['placements', '100% Placement Assistance'],
+              ['fees', 'Fees, Scholarships & EMIs'],
+              ['testimonials', 'Student Stories'],
+              ['contact', 'Contact Campus'],
+            ] as Array<[PageId, string]>).map(([id, label]) => (
+              <div key={id}>
                 <button
                   type="button"
                   onClick={() => {
-                    navigate(item.id);
+                    navigate(id);
                     setMobileOpen(false);
                   }}
                   className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between ${
-                    currentPage === item.id ? 'bg-[#0B1F3A] text-white' : 'text-[#0B1F3A] hover:bg-[#F4F7FB]'
+                    currentPage === id ? 'bg-[#194061] text-white' : 'text-[#194061] hover:bg-slate-50'
                   }`}
                 >
-                  {item.label}
+                  {label}
                   <ChevronRight className="w-4 h-4 opacity-60" />
                 </button>
-                {item.hasDropdown && (
+                {id === 'courses' && (
                   <div className="pl-4 mt-1 space-y-1">
                     {COURSES_DATA.map((c) => (
                       <button
@@ -1241,9 +1410,9 @@ const Header = ({
                           navigate('course-detail', c.id);
                           setMobileOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 rounded-lg text-xs text-[#475569] hover:bg-[#F4F7FB] hover:text-[#0B1F3A]"
+                        className="w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-slate-50 hover:text-[#194061]"
                       >
-                        <span className="font-bold text-[#0B1F3A]">{c.code}</span> – {c.title}
+                        <span className="font-mono-code font-bold text-[#00597B]">{c.code}</span> – {c.title}
                       </button>
                     ))}
                   </div>
@@ -1257,7 +1426,7 @@ const Header = ({
                   setMobileOpen(false);
                   openModal('enquiry');
                 }}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm"
+                className="w-full py-3 rounded-xl bg-[#00597B] text-white font-bold text-sm"
               >
                 ENQUIRE NOW
               </button>
@@ -1278,20 +1447,20 @@ const Footer = ({
   openModal: OpenModalFn;
   auditMode: boolean;
 }) => (
-  <footer className="bg-[#0B1F3A] text-slate-300 pt-16 pb-24 lg:pb-12 border-t border-white/10">
+  <footer className="bg-[#0F2840] text-slate-300 pt-16 pb-24 lg:pb-12 border-t border-[#194061]">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-        {/* Brand Column */}
         <div>
-          <AptLogo darkText={false} />
+          <AptLogo onDark size="sm" />
           <p className="mt-4 text-sm text-slate-300 leading-relaxed">
-            {SITE_CONFIG.tagline} Empowering students in Kolkata and Eastern India since {SITE_CONFIG.established}.
+            Your Gateway to Global Careers in Aviation, Travel &amp; Hospitality. Empowering students in Kolkata and Eastern India
+            since {SITE_CONFIG.established}.
           </p>
           <div className="mt-5 flex items-center gap-3">
             <button
               type="button"
               onClick={() => openModal('enquiry')}
-              className="px-4 py-2 rounded-lg bg-[#C89B3C] hover:bg-[#D9B25F] text-[#0B1F3A] font-bold text-xs uppercase tracking-wider transition"
+              className="px-4 py-2 rounded-lg bg-[#00597B] hover:bg-[#0A6E94] text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer"
             >
               Apply Now
             </button>
@@ -1307,27 +1476,25 @@ const Footer = ({
           </div>
         </div>
 
-        {/* Courses */}
         <div>
-          <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">Diploma Programmes</h4>
+          <h4 className="text-white font-bold text-xs font-mono-code uppercase tracking-wider mb-4">Diploma Programmes</h4>
           <ul className="space-y-2.5 text-sm">
             {COURSES_DATA.map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
                   onClick={() => navigate('course-detail', c.id)}
-                  className="hover:text-[#D9B25F] transition text-left"
+                  className="hover:text-sky-200 transition text-left cursor-pointer"
                 >
-                  {c.code} – {c.title}
+                  <span className="font-mono-code text-sky-300 font-semibold">{c.code}</span> – {c.title}
                 </button>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Quick Links */}
         <div>
-          <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">Explore APT</h4>
+          <h4 className="text-white font-bold text-xs font-mono-code uppercase tracking-wider mb-4">Explore APT</h4>
           <ul className="space-y-2.5 text-sm">
             {([
               ['about', 'About APT Advantage'],
@@ -1339,11 +1506,7 @@ const Footer = ({
               ['testimonials', 'Student Testimonials'],
             ] as Array<[PageId, string]>).map(([id, label]) => (
               <li key={id}>
-                <button
-                  type="button"
-                  onClick={() => navigate(id)}
-                  className="hover:text-[#D9B25F] transition"
-                >
+                <button type="button" onClick={() => navigate(id)} className="hover:text-sky-200 transition cursor-pointer">
                   {label}
                 </button>
               </li>
@@ -1351,31 +1514,30 @@ const Footer = ({
           </ul>
         </div>
 
-        {/* Verified Contact */}
         <div>
-          <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
+          <h4 className="text-white font-bold text-xs font-mono-code uppercase tracking-wider mb-4">
             Kolkata Campus
             <AuditBadge auditMode={auditMode} type="verified" label="Verified" />
           </h4>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-2.5">
-              <MapPin className="w-4 h-4 text-[#D9B25F] shrink-0 mt-1" />
+              <MapPin className="w-4 h-4 text-sky-300 shrink-0 mt-1" />
               <span>{SITE_CONFIG.address}</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <Phone className="w-4 h-4 text-[#D9B25F] shrink-0" />
+              <Phone className="w-4 h-4 text-sky-300 shrink-0" />
               <a href={SITE_CONFIG.phoneHref} className="hover:text-white transition font-medium">
                 {SITE_CONFIG.phoneDisplay}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-[#D9B25F] shrink-0" />
+              <Mail className="w-4 h-4 text-sky-300 shrink-0" />
               <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-white transition">
                 {SITE_CONFIG.email}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <Clock className="w-4 h-4 text-[#D9B25F] shrink-0" />
+              <Clock className="w-4 h-4 text-sky-300 shrink-0" />
               <span>{SITE_CONFIG.hours}</span>
             </li>
           </ul>
@@ -1383,12 +1545,14 @@ const Footer = ({
       </div>
 
       <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-        <p>© {new Date().getFullYear()} {SITE_CONFIG.brandName} ({SITE_CONFIG.legalName}), Kolkata. All rights reserved.</p>
+        <p>
+          © {new Date().getFullYear()} {SITE_CONFIG.brandName} ({SITE_CONFIG.legalName}), Kolkata. All rights reserved.
+        </p>
         <div className="flex flex-wrap items-center gap-4">
           <span>100% Placement Assistance (Terms Apply)</span>
           <span>•</span>
-          <button type="button" onClick={() => navigate('contact')} className="hover:text-white">
-            Privacy & Admissions Policy
+          <button type="button" onClick={() => navigate('contact')} className="hover:text-white cursor-pointer">
+            Privacy &amp; Admissions Policy
           </button>
         </div>
       </div>
@@ -1397,13 +1561,13 @@ const Footer = ({
 );
 
 const StickyMobileBar = ({ openModal }: { openModal: OpenModalFn }) => (
-  <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(11,31,58,0.12)] px-3 py-2">
+  <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_20px_rgba(25,64,97,0.12)] px-3 py-2">
     <div className="grid grid-cols-3 gap-2">
       <a
         href={SITE_CONFIG.phoneHref}
-        className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#F4F7FB] text-[#0B1F3A] text-xs font-bold"
+        className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 text-[#194061] text-xs font-bold"
       >
-        <Phone className="w-4 h-4 text-[#C89B3C]" />
+        <Phone className="w-4 h-4 text-[#00597B]" />
         Call
       </a>
       <a
@@ -1418,7 +1582,7 @@ const StickyMobileBar = ({ openModal }: { openModal: OpenModalFn }) => (
       <button
         type="button"
         onClick={() => openModal('enquiry')}
-        className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] text-xs font-bold"
+        className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#00597B] text-white text-xs font-bold"
       >
         Enquire
         <ArrowRight className="w-3.5 h-3.5" />
@@ -1428,7 +1592,7 @@ const StickyMobileBar = ({ openModal }: { openModal: OpenModalFn }) => (
 );
 
 // ============================================================================
-// 5. REUSABLE INTERACTIVE EXPLORERS (USED ON HOMEPAGE & INNER PAGES)
+// 5. APT 360 STUDIO EXPLORER
 // ============================================================================
 
 const Apt360Explorer = ({ auditMode, openModal }: { auditMode: boolean; openModal: OpenModalFn }) => {
@@ -1438,8 +1602,7 @@ const Apt360Explorer = ({ auditMode, openModal }: { auditMode: boolean; openModa
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left Module Selector */}
-      <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+      <div className="lg:col-span-5 space-y-2.5">
         {APT360_MODULES.map((mod) => {
           const Icon = mod.icon;
           const isSelected = mod.id === activeId;
@@ -1448,84 +1611,89 @@ const Apt360Explorer = ({ auditMode, openModal }: { auditMode: boolean; openModa
               key={mod.id}
               type="button"
               onClick={() => setActiveId(mod.id)}
-              className={`w-full text-left p-4 rounded-2xl border transition flex items-center gap-4 ${
+              className={`w-full text-left px-4 py-3.5 rounded-2xl border transition flex items-center gap-4 cursor-pointer ${
                 isSelected
-                  ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-lg'
-                  : 'bg-white text-[#0B1F3A] border-slate-200 hover:border-[#C89B3C]'
+                  ? 'bg-[#194061] text-white border-[#194061] shadow-lg shadow-[#194061]/15'
+                  : 'bg-white text-[#112A42] border-slate-200 hover:border-[#00597B]/50 hover:bg-[#F5F9FB]'
               }`}
             >
               <div
-                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-                  isSelected ? 'bg-[#C89B3C] text-[#0B1F3A]' : 'bg-[#F4F7FB] text-[#0B1F3A]'
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  isSelected ? 'bg-[#00597B] text-white' : 'bg-[#E8F3F7] text-[#00597B]'
                 }`}
               >
                 <Icon className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-bold text-sm truncate">{mod.title}</div>
-                <div className={`text-xs truncate ${isSelected ? 'text-slate-300' : 'text-[#475569]'}`}>
-                  {mod.subtitle}
+                <div className="flex items-center gap-2">
+                  <span className={`font-mono-code text-[10px] font-semibold ${isSelected ? 'text-sky-200' : 'text-[#00597B]'}`}>
+                    {mod.code}
+                  </span>
                 </div>
+                <div className="font-bold text-sm truncate">{mod.title}</div>
+                <div className={`text-xs truncate ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>{mod.subtitle}</div>
               </div>
-              <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#D9B25F]' : 'text-slate-400'}`} />
+              <ChevronRight className={`w-4 h-4 shrink-0 ${isSelected ? 'text-sky-200' : 'text-slate-400'}`} />
             </button>
           );
         })}
       </div>
 
-      {/* Right Active Module Detail Panel */}
-      <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C89B3C]/15 text-[#9A7222] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" />
-            {active.readinessTag}
-          </span>
+      <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-[#FAF9F6] border-b border-slate-200 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono-code text-xs font-bold px-2.5 py-1 rounded-md bg-[#194061] text-white">
+              {active.code}
+            </span>
+            <span className="text-xs font-semibold text-[#00597B]">{active.readinessTag}</span>
+          </div>
           <AuditBadge auditMode={auditMode} type="verified" label="Verified APT 360 Module" />
         </div>
 
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#0B1F3A] text-[#D9B25F] flex items-center justify-center">
-            <ActiveIcon className="w-7 h-7" />
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-4 mb-5">
+            <div className="w-14 h-14 rounded-2xl bg-[#E8F3F7] text-[#00597B] flex items-center justify-center border border-[#00597B]/15">
+              <ActiveIcon className="w-7 h-7" />
+            </div>
+            <div>
+              <h3 className="text-2xl font-extrabold text-[#112A42]">{active.title}</h3>
+              <p className="text-sm text-slate-500">{active.subtitle}</p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-2xl font-bold text-[#0B1F3A]">{active.title}</h3>
-            <p className="text-sm text-[#475569]">{active.subtitle}</p>
+
+          <p className="text-slate-600 leading-relaxed">{active.description}</p>
+
+          <div className="mt-6 pt-6 border-t border-slate-100">
+            <h4 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#194061] mb-3">
+              Practical Career Outcomes
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {active.outcomes.map((out, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl bg-[#FAF9F6] border border-slate-200/80 flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#00597B] shrink-0 mt-0.5" />
+                  <span className="text-xs font-medium text-slate-800">{out}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <p className="text-[#475569] leading-relaxed">{active.description}</p>
-
-        <div className="mt-6 pt-6 border-t border-slate-100">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A] mb-3">
-            Practical Career Outcomes
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {active.outcomes.map((out, idx) => (
-              <div key={idx} className="p-3.5 rounded-xl bg-[#F4F7FB] border border-slate-200/60 flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#C89B3C] shrink-0 mt-0.5" />
-                <span className="text-xs font-medium text-[#0F172A]">{out}</span>
+          <div className="mt-6 p-5 rounded-2xl bg-[#194061] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
+            <div className="relative z-10">
+              <div className="font-mono-code text-[11px] text-sky-200 font-semibold uppercase tracking-wider">
+                4-Stage Training Progression
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Readiness Timeline */}
-        <div className="mt-6 p-4 rounded-2xl bg-[#0B1F3A] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="text-xs text-[#D9B25F] font-semibold uppercase tracking-wider">
-              APT 360 Training Readiness
+              <div className="text-sm text-slate-100 mt-1">
+                Classroom Foundation → Studio Lab Drills → Industry Certification → Recruiter Ready
+              </div>
             </div>
-            <div className="text-sm text-slate-200 mt-0.5">
-              Classroom Foundation → Practical Lab Drills → Industry Certification → Placement Readiness
-            </div>
+            <button
+              type="button"
+              onClick={() => openModal('enquiry')}
+              className="relative z-10 px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#194061] text-xs font-bold shrink-0 transition cursor-pointer"
+            >
+              Book a Demo Session
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => openModal('enquiry')}
-            className="px-4 py-2 rounded-xl bg-[#C89B3C] hover:bg-[#D9B25F] text-[#0B1F3A] text-xs font-bold shrink-0 transition"
-          >
-            Experience a Demo Class
-          </button>
         </div>
       </div>
     </div>
@@ -1533,7 +1701,7 @@ const Apt360Explorer = ({ auditMode, openModal }: { auditMode: boolean; openModa
 };
 
 // ============================================================================
-// 6. COMPLETE 12-SECTION HOMEPAGE
+// 6. BESPOKE EDITORIAL HOMEPAGE
 // ============================================================================
 
 const HomePage = ({
@@ -1548,89 +1716,136 @@ const HomePage = ({
   const [showCompare, setShowCompare] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [heroTrackIdx, setHeroTrackIdx] = useState(0);
 
-  const prevTestimonial = () =>
-    setTestimonialIdx((i) => (i === 0 ? TESTIMONIALS_DATA.length - 1 : i - 1));
-  const nextTestimonial = () =>
-    setTestimonialIdx((i) => (i === TESTIMONIALS_DATA.length - 1 ? 0 : i + 1));
+  const prevTestimonial = () => setTestimonialIdx((i) => (i === 0 ? TESTIMONIALS_DATA.length - 1 : i - 1));
+  const nextTestimonial = () => setTestimonialIdx((i) => (i === TESTIMONIALS_DATA.length - 1 ? 0 : i + 1));
+
+  const activeHeroCourse = COURSES_DATA[heroTrackIdx] || COURSES_DATA[0];
 
   return (
     <div>
-      {/* SECTION 1: PREMIUM HERO BANNER */}
-      <section className="relative bg-gradient-to-br from-[#0B1F3A] via-[#132D52] to-[#0B1F3A] text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-15 pointer-events-none">
-          <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#C89B3C] blur-3xl" />
-          <div className="absolute bottom-0 left-1/4 w-72 h-72 rounded-full bg-sky-400 blur-3xl" />
-        </div>
+      {/* SECTION 1: EDITORIAL SPLIT HERO (NO GENERIC AI GLOWING BLOBS) */}
+      <section className="relative bg-[#FAF9F6] border-b border-slate-200 overflow-hidden">
+        {/* Subtle architectural diagonal wing lines echoing the official APT logo */}
+        <div className="absolute inset-y-0 right-0 w-1/2 apt-wing-pattern pointer-events-none opacity-80" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Copy Column */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#D9B25F]/40 text-xs font-semibold text-[#D9B25F] mb-6">
-                <Plane className="w-3.5 h-3.5" />
-                <span>{SITE_CONFIG.tagline}</span>
+              <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs mb-6">
+                <span className="w-2 h-2 rounded-full bg-[#00597B]" />
+                <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.14em] text-[#194061]">
+                  {SITE_CONFIG.heroEyebrow}
+                </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-                Build Your Future in{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D9B25F] to-[#F3DC9B]">
-                  Aviation, Travel & Hospitality.
-                </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-[#112A42] leading-[1.08]">
+                Your Gateway to{' '}
+                <span className="font-serif-accent italic font-semibold text-[#00597B]">Global Careers</span> in
+                Aviation, Travel &amp; Hospitality.
               </h1>
 
-              <p className="mt-6 text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                Turn your ambition into a professional career with practical training, international exposure, short-duration diploma programmes and dedicated placement assistance.
+              <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                Turn your ambition into a confident profession with hands-on APT 360 studio training, Thailand
+                international immersion, short-duration diplomas, and dedicated placement assistance since 2010.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => navigate('courses')}
-                  className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] hover:from-[#B5892E] hover:to-[#C89B3C] text-[#0B1F3A] font-bold text-sm shadow-lg shadow-[#C89B3C]/25 transition inline-flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-xl bg-[#194061] hover:bg-[#112A42] text-white font-bold text-sm shadow-md shadow-[#194061]/15 transition inline-flex items-center gap-2 cursor-pointer"
                 >
-                  Explore Courses
+                  Explore Diploma Programmes
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => openModal('callback')}
-                  className="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-white font-semibold text-sm transition inline-flex items-center gap-2"
+                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-[#E8F3F7] border border-slate-300 text-[#194061] font-bold text-sm transition inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Phone className="w-4 h-4 text-[#D9B25F]" />
+                  <Phone className="w-4 h-4 text-[#00597B]" />
                   Talk to a Career Advisor
                 </button>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-6 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#D9B25F]" />
-                  Established in 2010 • Park Street, Kolkata
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#D9B25F]" />
-                  For Class 12 Pass-outs & Graduates
-                </span>
+              {/* Interactive Quick Track Selector (Human, tactile micro-interaction) */}
+              <div className="mt-9 pt-6 border-t border-slate-200/90">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    Pick Your Career Track
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('course-detail', activeHeroCourse.id)}
+                    className="text-xs font-bold text-[#00597B] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    Open {activeHeroCourse.code} Syllabus <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {COURSES_DATA.map((c, i) => {
+                    const active = i === heroTrackIdx;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setHeroTrackIdx(i)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition border cursor-pointer ${
+                          active
+                            ? 'bg-[#00597B] text-white border-[#00597B] shadow-sm'
+                            : 'bg-white text-[#194061] border-slate-200 hover:border-[#00597B]/50'
+                        }`}
+                      >
+                        <span className="font-mono-code mr-1.5">{c.code}</span>
+                        <span className="font-medium opacity-90">{c.shortTag}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2.5 text-xs text-slate-600">
+                  <strong className="text-[#194061]">{activeHeroCourse.title}</strong> ({activeHeroCourse.duration}) —{' '}
+                  {activeHeroCourse.tagline}
+                </p>
               </div>
             </div>
 
-            {/* Hero Visual Composition */}
+            {/* Right Asymmetric Photo + Boarding Credential Composition */}
             <div className="lg:col-span-5">
               <div className="relative">
-                <div className="rounded-3xl overflow-hidden border border-white/15 shadow-2xl aspect-[4/3]">
+                {/* Architectural Navy Monolith Accent behind photo (echoes the APT logo block) */}
+                <div className="hidden sm:block absolute -top-4 -right-4 w-36 h-44 rounded-3xl bg-[#194061]" />
+
+                <div className="relative rounded-3xl overflow-hidden border border-slate-200 shadow-2xl bg-white aspect-[4/4.3]">
                   <SafeImage
                     src={IMAGES.heroMain}
                     alt="Aviation and cabin crew career readiness at APT Advantage"
                     className="w-full h-full object-cover"
                   />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0E253A]/90 via-[#0E253A]/45 to-transparent p-6 text-white">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <div className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-sky-200">
+                          Park Street • Kolkata
+                        </div>
+                        <div className="text-lg font-bold mt-0.5">Practical Career Training</div>
+                      </div>
+                      <WingStreakAccent className="w-12 h-7 shrink-0" light />
+                    </div>
+                  </div>
                 </div>
-                <div className="absolute -bottom-5 -left-4 sm:-left-6 bg-white text-[#0B1F3A] rounded-2xl p-4 shadow-xl border border-slate-100 max-w-[240px]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#0B1F3A] text-[#D9B25F] flex items-center justify-center shrink-0">
-                      <Award className="w-5 h-5" />
+
+                {/* Floating Human Credential Card */}
+                <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-6 bg-white rounded-2xl p-4 shadow-xl border border-slate-200 max-w-[270px]">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-[#E8F3F7] text-[#00597B] flex items-center justify-center shrink-0 font-extrabold text-sm">
+                      15+
                     </div>
                     <div>
-                      <div className="text-sm font-bold">15+ Years Legacy</div>
-                      <div className="text-[11px] text-[#475569]">100% Placement Assistance</div>
+                      <div className="text-sm font-extrabold text-[#112A42]">Years of Excellence</div>
+                      <div className="text-xs text-slate-500">100% Placement Assistance</div>
                     </div>
                   </div>
                 </div>
@@ -1638,8 +1853,8 @@ const HomePage = ({
             </div>
           </div>
 
-          {/* Compact 6-USP Trust Indicator Strip */}
-          <div className="mt-14 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {/* Clean Hairline 6-Pillar Strip */}
+          <div className="mt-14 pt-6 border-t border-slate-200 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { icon: Briefcase, label: '100% Placement Assistance' },
               { icon: Globe, label: 'Thailand Immersion' },
@@ -1650,67 +1865,11 @@ const HomePage = ({
             ].map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10"
-                >
-                  <Icon className="w-4 h-4 text-[#D9B25F] shrink-0" />
-                  <span className="text-xs font-medium text-slate-100 leading-tight">{item.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: WHY APT ADVANTAGE? (6 PRIMARY USPs) */}
-      <section className="py-20 bg-[#F4F7FB]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="The APT Advantage"
-            title="Why Choose APT Over Conventional Institutes?"
-            subtitle="We go far beyond basic air hostess coaching—combining practical APT 360 skill modules, international exposure, transparent affordability, and dedicated career guidance."
-            auditMode={auditMode}
-            auditType="verified"
-            auditLabel="6 Core USPs"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {USPS_DATA.map((usp) => {
-              const Icon = usp.icon;
-              return (
-                <div
-                  key={usp.id}
-                  className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#C89B3C]/60 transition flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-[#0B1F3A] text-[#D9B25F] flex items-center justify-center">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F4F7FB] text-[#0B1F3A]">
-                        {usp.badge}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-[#0B1F3A]">
-                      {usp.title}
-                      <AuditBadge
-                        auditMode={auditMode}
-                        type={usp.verified ? 'verified' : 'provisional'}
-                        label={usp.verified ? 'Verified' : 'Pending Details'}
-                      />
-                    </h3>
-                    <p className="mt-2.5 text-sm text-[#475569] leading-relaxed">{usp.shortDesc}</p>
+                <div key={idx} className="flex items-center gap-2.5 text-slate-700">
+                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 text-[#00597B]">
+                    <Icon className="w-4 h-4" />
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate(usp.targetPage)}
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#9A7222] hover:text-[#0B1F3A] transition"
-                  >
-                    {usp.ctaText}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <span className="text-xs font-semibold leading-tight text-[#112A42]">{item.label}</span>
                 </div>
               );
             })}
@@ -1718,73 +1877,268 @@ const HomePage = ({
         </div>
       </section>
 
-      {/* SECTION 3: EXPLORE OUR DIPLOMA PROGRAMMES */}
+      {/* SECTION 2: WHY APT ADVANTAGE? (ASYMMETRIC EDITORIAL BENTO — NO REPEATED ICON BOXES) */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Short-Duration Diploma Tracks"
-            title="Explore Our Diploma Programmes"
-            subtitle="Job-ready diplomas designed for Class 12 pass-outs and graduates seeking accelerated entry into aviation, airports, travel, and luxury hospitality."
-            auditMode={auditMode}
-            auditType="provisional"
-            auditLabel="Durations Provisional / Editable"
-          />
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <SectionHeader
+              eyebrow="The APT Difference"
+              title="Why Choose APT Over"
+              accentWord="Conventional Institutes?"
+              subtitle="More than an air hostess institute—combining practical APT 360 studio training, international exposure, transparent affordability, and dedicated career guidance."
+              auditMode={auditMode}
+              auditType="verified"
+              auditLabel="6 Core Pillars"
+            />
+            <div className="lg:mb-11 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('about')}
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00597B] hover:text-[#194061] border-b-2 border-[#00597B]/30 pb-1 transition cursor-pointer"
+              >
+                Read Our Kolkata Story <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left Flagship Deep Navy Monolith (Inspired by the official APT mark) */}
+            <div className="lg:col-span-5 bg-[#194061] text-white rounded-3xl p-8 flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute top-6 right-6 opacity-40">
+                <WingStreakAccent className="w-20 h-12" light />
+              </div>
+
+              <div>
+                <span className="font-mono-code text-[11px] uppercase tracking-[0.18em] text-sky-200">
+                  01 &amp; 02 • Signature Pillars
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-extrabold mt-3 leading-snug">
+                  100% Placement Assistance &amp; Thailand Immersion
+                  <AuditBadge auditMode={auditMode} type="verified" label="Verified USPs" />
+                </h3>
+                <p className="mt-4 text-sm text-slate-200 leading-relaxed">
+                  Since 2010, our Placement Cell has guided students from CV crafting to airline &amp; luxury hotel
+                  interviews—paired with global hospitality exposure through our Thailand International Immersion
+                  Programme.
+                </p>
+
+                <div className="mt-6 space-y-3 border-t border-white/15 pt-5">
+                  <div className="flex items-start gap-3">
+                    <Briefcase className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" />
+                    <span className="text-xs text-slate-100">
+                      Dedicated mock HR rounds, grooming checks &amp; recruiter scheduling
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Globe className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" />
+                    <span className="text-xs text-slate-100">
+                      Cross-cultural international hospitality observation in Thailand
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('placements')}
+                  className="px-4 py-2.5 rounded-xl bg-white text-[#194061] hover:bg-sky-50 text-xs font-bold transition cursor-pointer"
+                >
+                  Explore Placements
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('thailand')}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition cursor-pointer"
+                >
+                  Thailand Programme
+                </button>
+              </div>
+            </div>
+
+            {/* Right 2x2 Numbered Editorial Tiles */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {USPS_DATA.slice(2).map((usp) => {
+                const Icon = usp.icon;
+                return (
+                  <div
+                    key={usp.id}
+                    className="rounded-3xl bg-[#FAF9F6] border border-slate-200/90 p-6 hover:bg-white hover:border-[#00597B]/40 hover:shadow-md transition flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span className="font-mono-code text-xs font-bold text-[#00597B]">{usp.num} / {usp.badge}</span>
+                        <Icon className="w-5 h-5 text-[#194061]/70" />
+                      </div>
+                      <h3 className="text-lg font-extrabold text-[#112A42]">
+                        {usp.title}
+                        <AuditBadge
+                          auditMode={auditMode}
+                          type={usp.verified ? 'verified' : 'provisional'}
+                          label={usp.verified ? 'Verified' : 'Pending Details'}
+                        />
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{usp.shortDesc}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate(usp.targetPage)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#00597B] hover:text-[#194061] transition cursor-pointer"
+                    >
+                      {usp.ctaText}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: DIPLOMA PROGRAMMES (BOARDING-PASS STYLE CARDS) */}
+      <section className="py-20 bg-[#FAF9F6] border-y border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-11">
+            <SectionHeader
+              eyebrow="Short-Duration Diploma Tracks"
+              title="Choose Your"
+              accentWord="Career Runway"
+              subtitle="Job-ready diplomas designed for Class 12 pass-outs and graduates seeking accelerated entry into aviation, airports, travel, and luxury hospitality."
+              auditMode={auditMode}
+              auditType="provisional"
+              auditLabel="Durations Provisional / Editable"
+            />
+            <div className="lg:mb-11">
+              <button
+                type="button"
+                onClick={() => setShowCompare(!showCompare)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#E8F3F7] border border-slate-300 text-[#194061] font-bold text-xs transition cursor-pointer"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#00597B]" />
+                {showCompare ? 'Hide Comparison' : 'Compare All 4 Diplomas'}
+              </button>
+            </div>
+          </div>
+
+          {showCompare && (
+            <div className="mb-10 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm bg-white">
+              <table className="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr className="bg-[#194061] text-white text-xs uppercase tracking-wider">
+                    <th className="p-4">Programme Attribute</th>
+                    {COURSES_DATA.map((c) => (
+                      <th key={c.id} className="p-4 font-mono-code">
+                        {c.code}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-xs">
+                  <tr>
+                    <td className="p-4 font-bold text-[#194061]">Provisional Duration</td>
+                    {COURSES_DATA.map((c) => (
+                      <td key={c.id} className="p-4 font-bold text-[#00597B]">
+                        {c.duration}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="bg-[#FAF9F6]">
+                    <td className="p-4 font-bold text-[#194061]">Primary Sector Focus</td>
+                    {COURSES_DATA.map((c) => (
+                      <td key={c.id} className="p-4 text-slate-600">
+                        {c.category}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="p-4 font-bold text-[#194061]">Thailand Immersion</td>
+                    {COURSES_DATA.map((c) => (
+                      <td key={c.id} className="p-4">
+                        {c.thailandIncluded ? (
+                          <span className="text-emerald-700 font-bold">Included / Eligible</span>
+                        ) : (
+                          <span className="text-slate-500">Enquire for Eligibility</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="bg-[#FAF9F6]">
+                    <td className="p-4 font-bold text-[#194061]">Placement Assistance</td>
+                    {COURSES_DATA.map((c) => (
+                      <td key={c.id} className="p-4 font-semibold text-[#194061]">
+                        100% Placement Assistance
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
             {COURSES_DATA.map((course) => (
               <div
                 key={course.id}
-                className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col"
+                className="rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col"
               >
                 <div className="relative h-52 overflow-hidden">
                   <SafeImage src={course.image} alt={course.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3A]/90 via-[#0B1F3A]/30 to-transparent" />
-                  <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-full bg-[#C89B3C] text-[#0B1F3A] text-xs font-bold">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E253A]/90 via-[#0E253A]/30 to-transparent" />
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                    <span className="font-mono-code px-3 py-1 rounded-lg bg-[#00597B] text-white text-xs font-bold shadow-sm">
                       {course.code}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-white/95 text-[#0B1F3A] text-xs font-bold">
+                    <span className="px-3 py-1 rounded-lg bg-white/95 text-[#194061] text-xs font-bold">
                       {course.duration} {auditMode ? '(Provisional)' : ''}
                     </span>
                   </div>
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <h3 className="text-xl font-bold leading-snug">{course.title}</h3>
+                  <div className="absolute bottom-4 left-5 right-5 text-white">
+                    <div className="font-mono-code text-[10px] uppercase tracking-widest text-sky-200 mb-1">
+                      {course.category}
+                    </div>
+                    <h3 className="text-xl font-extrabold leading-snug">{course.title}</h3>
                   </div>
                 </div>
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-4">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F4F7FB] text-[#0B1F3A]">
-                        <GraduationCap className="w-3.5 h-3.5 text-[#C89B3C]" />
+                    <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-dashed border-slate-200">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#194061]">
+                        <GraduationCap className="w-4 h-4 text-[#00597B]" />
                         {course.eligibility}
                       </span>
-                      {course.scholarshipEmi && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Scholarship & EMI Available
+                      {course.thailandIncluded && (
+                        <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F3F7] text-[#00597B]">
+                          <Globe className="w-3 h-3" />
+                          Thailand Exposure
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-4">
                       <div>
-                        <div className="font-bold uppercase tracking-wider text-[#0B1F3A] mb-2">Key Learning Areas</div>
-                        <ul className="space-y-1.5 text-[#475569]">
+                        <div className="font-mono-code font-bold uppercase tracking-wider text-[#194061] mb-2 text-[11px]">
+                          Key Learning
+                        </div>
+                        <ul className="space-y-1.5 text-slate-600">
                           {course.keyLearning.map((item, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <Check className="w-3.5 h-3.5 text-[#C89B3C] shrink-0 mt-0.5" />
+                              <Check className="w-3.5 h-3.5 text-[#00597B] shrink-0 mt-0.5" />
                               <span>{item}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <div className="font-bold uppercase tracking-wider text-[#0B1F3A] mb-2">Career Pathways</div>
-                        <ul className="space-y-1.5 text-[#475569]">
+                        <div className="font-mono-code font-bold uppercase tracking-wider text-[#194061] mb-2 text-[11px]">
+                          Career Roles
+                        </div>
+                        <ul className="space-y-1.5 text-slate-600">
                           {course.careerPathways.map((item, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <ChevronRight className="w-3.5 h-3.5 text-[#0B1F3A] shrink-0 mt-0.5" />
+                              <ChevronRight className="w-3.5 h-3.5 text-[#C87928] shrink-0 mt-0.5" />
                               <span>{item}</span>
                             </li>
                           ))}
@@ -1797,14 +2151,14 @@ const HomePage = ({
                     <button
                       type="button"
                       onClick={() => navigate('course-detail', course.id)}
-                      className="flex-1 py-2.5 px-4 rounded-xl border border-[#0B1F3A] text-[#0B1F3A] hover:bg-[#0B1F3A] hover:text-white text-xs font-bold transition"
+                      className="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 text-[#194061] hover:bg-slate-50 text-xs font-bold transition cursor-pointer"
                     >
-                      View Details
+                      Syllabus &amp; Details
                     </button>
                     <button
                       type="button"
                       onClick={() => openModal('enquiry', `${course.code} - ${course.title}`)}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-xs transition hover:brightness-95"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white font-bold text-xs transition cursor-pointer"
                     >
                       Enquire Now
                     </button>
@@ -1813,106 +2167,53 @@ const HomePage = ({
               </div>
             ))}
           </div>
-
-          {/* Interactive Compare Programmes Toggle */}
-          <div className="mt-10 text-center">
-            <button
-              type="button"
-              onClick={() => setShowCompare(!showCompare)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F4F7FB] hover:bg-[#E7EEF7] border border-slate-200 text-[#0B1F3A] font-bold text-sm transition"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-[#C89B3C]" />
-              {showCompare ? 'Hide Programme Comparison' : 'Compare All 4 Diploma Programmes'}
-            </button>
-          </div>
-
-          {showCompare && (
-            <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
-              <table className="w-full text-left border-collapse min-w-[680px]">
-                <thead>
-                  <tr className="bg-[#0B1F3A] text-white text-xs uppercase tracking-wider">
-                    <th className="p-4">Feature</th>
-                    {COURSES_DATA.map((c) => (
-                      <th key={c.id} className="p-4">{c.code}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-xs bg-white">
-                  <tr>
-                    <td className="p-4 font-bold text-[#0B1F3A]">Provisional Duration</td>
-                    {COURSES_DATA.map((c) => (
-                      <td key={c.id} className="p-4 font-semibold text-[#9A7222]">{c.duration}</td>
-                    ))}
-                  </tr>
-                  <tr className="bg-[#F4F7FB]/50">
-                    <td className="p-4 font-bold text-[#0B1F3A]">Primary Focus</td>
-                    {COURSES_DATA.map((c) => (
-                      <td key={c.id} className="p-4 text-[#475569]">{c.category}</td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="p-4 font-bold text-[#0B1F3A]">Thailand Immersion</td>
-                    {COURSES_DATA.map((c) => (
-                      <td key={c.id} className="p-4">
-                        {c.thailandIncluded ? (
-                          <span className="text-emerald-700 font-bold">Included / Eligible</span>
-                        ) : (
-                          <span className="text-slate-500">Enquire for Eligibility</span>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr className="bg-[#F4F7FB]/50">
-                    <td className="p-4 font-bold text-[#0B1F3A]">Placement Assistance</td>
-                    {COURSES_DATA.map((c) => (
-                      <td key={c.id} className="p-4 font-semibold text-[#0B1F3A]">100% Placement Assistance</td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
         </div>
       </section>
 
       {/* SECTION 4: APT 360 – BEYOND CLASSROOM TRAINING */}
-      <section className="py-20 bg-[#F4F7FB]">
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Signature Methodology"
-            title="APT 360 – Beyond Classroom Training"
-            subtitle="Recruiters hire for practical confidence, not just certificates. Explore our hands-on skill modules engineered to make you interview-ready from day one."
+            title="APT 360 —"
+            accentWord="Beyond Classroom Theory"
+            subtitle="Airlines and 5-star hotels hire for practical poise, not rote memorisation. Explore our 6 studio modules built to make you interview-ready."
           />
           <Apt360Explorer auditMode={auditMode} openModal={openModal} />
         </div>
       </section>
 
-      {/* SECTION 5: THAILAND INTERNATIONAL IMMERSION */}
-      <section className="py-20 bg-[#0B1F3A] text-white relative overflow-hidden">
+      {/* SECTION 5: THAILAND INTERNATIONAL IMMERSION (TRAVEL EDITORIAL SPREAD) */}
+      <section className="py-20 bg-[#194061] text-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C89B3C]/20 border border-[#C89B3C]/40 text-xs font-semibold uppercase tracking-widest text-[#D9B25F] mb-4">
-                <Globe className="w-3.5 h-3.5" />
-                International Exposure Highlight
+              <div className="inline-flex items-center gap-2.5 mb-4">
+                <span className="h-[2px] w-7 bg-sky-300" />
+                <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-200">
+                  International Exposure Highlight
+                </span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                Thailand International Immersion Programme
+              <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
+                Thailand International{' '}
+                <span className="font-serif-accent italic font-semibold text-sky-200">Immersion</span> Programme
                 <AuditBadge auditMode={auditMode} type="verified" label="Verified USP" />
               </h2>
-              <p className="mt-4 text-slate-300 leading-relaxed">
-                Step beyond the classroom and experience global hospitality and aviation standards firsthand. Our Thailand Immersion Programme gives eligible students international travel exposure, practical industry observation, and cross-cultural confidence.
+              <p className="mt-4 text-slate-200 leading-relaxed">
+                Step out of the classroom and experience international aviation and luxury hospitality standards
+                firsthand. Eligible students gain global cultural fluency, industry observation, and unmatched interview
+                confidence.
               </p>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {[
                   'Global hospitality & service observation',
                   'Cross-cultural communication confidence',
                   'Included in flagship tracks like DASM',
                   'International certificate of participation',
                 ].map((pt, i) => (
-                  <div key={i} className="flex items-start gap-2 text-sm text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-[#D9B25F] shrink-0 mt-1" />
+                  <div key={i} className="flex items-start gap-2.5 text-sm text-slate-100">
+                    <CheckCircle2 className="w-4 h-4 text-sky-300 shrink-0 mt-1" />
                     <span>{pt}</span>
                   </div>
                 ))}
@@ -1922,14 +2223,14 @@ const HomePage = ({
                 <button
                   type="button"
                   onClick={() => navigate('thailand')}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm transition hover:brightness-95"
+                  className="px-6 py-3 rounded-xl bg-white text-[#194061] hover:bg-sky-50 font-bold text-sm transition cursor-pointer"
                 >
                   Explore Thailand Programme
                 </button>
                 <button
                   type="button"
                   onClick={() => openModal('enquiry', 'DASM - Diploma in Advanced Service Management')}
-                  className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
+                  className="px-6 py-3 rounded-xl bg-[#00597B] hover:bg-[#0A6E94] border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
                 >
                   Enquire for Eligible Courses
                 </button>
@@ -1937,13 +2238,17 @@ const HomePage = ({
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-              <div className="col-span-2 rounded-2xl overflow-hidden h-56 border border-white/15">
-                <SafeImage src={IMAGES.thailand1} alt="Thailand International Immersion experience" className="w-full h-full object-cover" />
+              <div className="col-span-2 rounded-2xl overflow-hidden h-56 border border-white/15 shadow-lg">
+                <SafeImage
+                  src={IMAGES.thailand1}
+                  alt="Thailand International Immersion experience"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <div className="rounded-2xl overflow-hidden h-40 border border-white/15">
+              <div className="rounded-2xl overflow-hidden h-44 border border-white/15 shadow-lg">
                 <SafeImage src={IMAGES.thailand2} alt="Bangkok international exposure" className="w-full h-full object-cover" />
               </div>
-              <div className="rounded-2xl overflow-hidden h-40 border border-white/15">
+              <div className="rounded-2xl overflow-hidden h-44 border border-white/15 shadow-lg">
                 <SafeImage src={IMAGES.thailand3} alt="Cultural immersion in Thailand" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -1951,27 +2256,30 @@ const HomePage = ({
         </div>
       </section>
 
-      {/* SECTION 6: INTERNATIONAL PAID INTERNSHIP */}
-      <section className="py-20 bg-white">
+      {/* SECTION 6: INTERNATIONAL PAID INTERNSHIP (DOSSIER SPLIT) */}
+      <section className="py-20 bg-[#FAF9F6] border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#F4F7FB] border border-slate-200 p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-white rounded-3xl border border-slate-200 p-7 sm:p-11 grid grid-cols-1 lg:grid-cols-12 gap-9 items-center shadow-xs">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B1F3A] text-[#D9B25F] text-xs font-bold uppercase tracking-wider mb-4">
+              <div className="font-mono-code text-[11px] font-bold uppercase tracking-[0.16em] text-[#00597B] mb-2">
                 Career Differentiator
               </div>
-              <h2 className="text-3xl font-bold text-[#0B1F3A]">
-                International Paid Internship Opportunities
+              <h2 className="text-3xl font-extrabold text-[#112A42]">
+                International Paid Internship{' '}
+                <span className="font-serif-accent italic font-semibold text-[#00597B]">Opportunities</span>
                 <AuditBadge auditMode={auditMode} type="provisional" label="Details Verified Upon Enquiry" />
               </h2>
-              <p className="mt-3 text-[#475569] leading-relaxed">
-                Gain practical international workplace experience and build a globally recognised resume. APT Advantage guides eligible students through international internship pathways across hospitality and service industries.
+              <p className="mt-3 text-slate-600 leading-relaxed">
+                Gain practical international workplace experience and build a globally recognised resume. APT Advantage
+                guides eligible candidates through verified hospitality &amp; service internship pathways.
               </p>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Clean horizontal hairline table instead of boxy sub-cards */}
+              <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
                 {INTERNSHIP_CRITERIA.slice(0, 4).map((item, idx) => (
-                  <div key={idx} className="bg-white p-3.5 rounded-xl border border-slate-200/80">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#9A7222]">{item.label}</div>
-                    <div className="text-xs text-[#0F172A] mt-1">{item.value}</div>
+                  <div key={idx} className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 text-xs">
+                    <div className="font-bold text-[#194061]">{item.label}</div>
+                    <div className="sm:col-span-2 text-slate-600">{item.value}</div>
                   </div>
                 ))}
               </div>
@@ -1980,14 +2288,14 @@ const HomePage = ({
                 <button
                   type="button"
                   onClick={() => navigate('internship')}
-                  className="px-6 py-3 rounded-xl bg-[#0B1F3A] hover:bg-[#132D52] text-white font-bold text-sm transition"
+                  className="px-6 py-3 rounded-xl bg-[#194061] hover:bg-[#112A42] text-white font-bold text-sm transition cursor-pointer"
                 >
                   View Internship Framework
                 </button>
                 <button
                   type="button"
                   onClick={() => openModal('enquiry')}
-                  className="px-6 py-3 rounded-xl border border-[#0B1F3A] text-[#0B1F3A] hover:bg-white font-bold text-sm transition"
+                  className="px-6 py-3 rounded-xl border border-slate-300 text-[#194061] hover:bg-slate-50 font-bold text-sm transition cursor-pointer"
                 >
                   Request Official Details
                 </button>
@@ -1995,66 +2303,74 @@ const HomePage = ({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-200 aspect-[4/3]">
-                <SafeImage src={IMAGES.internship} alt="International hospitality workplace exposure" className="w-full h-full object-cover" />
+              <div className="rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-[4/3]">
+                <SafeImage
+                  src={IMAGES.internship}
+                  alt="International hospitality workplace exposure"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 7: PLACEMENT ASSISTANCE & STUDENT SUCCESS */}
-      <section className="py-20 bg-[#F4F7FB]">
+      {/* SECTION 7: PLACEMENT ASSISTANCE (CONNECTED 4-STAGE CAREER RUNWAY) */}
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Established Since 2010"
-            title="100% Placement Assistance & Career Support"
-            subtitle="Our dedicated Placement Assistance Cell works with every eligible student from day one—preparing you for airline, airport, travel, and 5-star hospitality interviews."
+            title="100% Placement Assistance"
+            accentWord="&amp; Career Runway"
+            subtitle="Our Placement Assistance Cell works beside every eligible student from day one—preparing you for domestic & international airline, airport, and luxury hotel interviews."
             auditMode={auditMode}
             auditType="verified"
             auditLabel="100% Placement Assistance"
           />
 
-          {/* 4-Step Process */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
             {PLACEMENT_STEPS.map((st) => (
-              <div key={st.step} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-                <div className="text-3xl font-black text-[#C89B3C]/40 mb-3">{st.step}</div>
-                <h3 className="text-base font-bold text-[#0B1F3A]">{st.title}</h3>
-                <p className="mt-2 text-xs text-[#475569] leading-relaxed">{st.desc}</p>
+              <div key={st.step} className="bg-[#FAF9F6] rounded-2xl p-6 border border-slate-200/90 relative">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-mono-code text-sm font-bold px-2.5 py-1 rounded-md bg-[#00597B] text-white">
+                    {st.step}
+                  </span>
+                  <WingStreakAccent className="w-10 h-5 opacity-40" />
+                </div>
+                <h3 className="text-base font-extrabold text-[#112A42]">{st.title}</h3>
+                <p className="mt-2 text-xs text-slate-600 leading-relaxed">{st.desc}</p>
               </div>
             ))}
           </div>
 
-          {/* Recruiter Logo Showcase (Placeholder Slots Pending Permission) */}
-          <div className="bg-white rounded-3xl p-8 border border-slate-200">
+          <div className="bg-[#FAF9F6] rounded-3xl p-7 sm:p-8 border border-slate-200">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div>
-                <h3 className="text-lg font-bold text-[#0B1F3A]">
-                  Industry Hiring Sectors & Recruiter Network
+                <h3 className="text-lg font-extrabold text-[#112A42]">
+                  Industry Hiring Sectors &amp; Recruiter Network
                   <AuditBadge auditMode={auditMode} type="provisional" label="Logo Slots Pending Permission" />
                 </h3>
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Verified employer logos will be published here upon written brand authorisation.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('placements')}
-                className="text-xs font-bold text-[#9A7222] hover:text-[#0B1F3A] inline-flex items-center gap-1"
+                className="text-xs font-bold text-[#00597B] hover:text-[#194061] inline-flex items-center gap-1 cursor-pointer"
               >
                 Explore Placement Cell <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
               {RECRUITER_SLOTS.map((slot, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-[#F4F7FB] border border-dashed border-slate-300 text-center flex flex-col items-center justify-center"
+                  className="p-4 rounded-xl bg-white border border-dashed border-slate-300 text-center flex flex-col items-center justify-center"
                 >
-                  <Building2 className="w-6 h-6 text-[#0B1F3A]/50 mb-2" />
-                  <div className="text-xs font-bold text-[#0B1F3A]">{slot.name}</div>
-                  <div className="text-[10px] text-[#475569] mt-0.5">{slot.sector}</div>
+                  <Building2 className="w-5 h-5 text-[#00597B]/60 mb-2" />
+                  <div className="text-xs font-bold text-[#112A42]">{slot.name}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{slot.sector}</div>
                 </div>
               ))}
             </div>
@@ -2063,31 +2379,36 @@ const HomePage = ({
       </section>
 
       {/* SECTION 8: AFFORDABLE EDUCATION – FEES, SCHOLARSHIPS & EMIs */}
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-[#FAF9F6] border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-gradient-to-br from-[#0B1F3A] to-[#132D52] text-white p-8 sm:p-12 shadow-xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="rounded-3xl bg-[#194061] text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
+            <div className="absolute -bottom-8 -right-8 opacity-20">
+              <WingStreakAccent className="w-56 h-32" light />
+            </div>
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8">
-                <span className="inline-block px-3 py-1 rounded-full bg-[#C89B3C]/20 text-[#D9B25F] text-xs font-bold uppercase tracking-wider mb-4">
-                  Transparent & Parent-Friendly
+                <span className="font-mono-code inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200 mb-3">
+                  Transparent &amp; Parent-Friendly
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold">
-                  Affordable Fees, Merit Scholarships & Flexible EMIs
+                <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
+                  Affordable Fees, Merit Scholarships &amp;{' '}
+                  <span className="font-serif-accent italic font-semibold text-sky-200">Flexible EMIs</span>
                 </h2>
-                <p className="mt-4 text-slate-300 leading-relaxed max-w-2xl">
-                  We believe quality aviation and hospitality education should be accessible. APT Advantage offers transparent fee counselling with no hidden charges, merit-based scholarships, and easy monthly EMI plans tailored for families.
+                <p className="mt-4 text-slate-200 leading-relaxed max-w-2xl">
+                  Quality aviation and hospitality education should be accessible. APT Advantage provides transparent fee
+                  counselling with zero hidden charges, merit scholarships, and family-friendly monthly EMI options.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-6 text-sm">
-                  <span className="inline-flex items-center gap-2 text-slate-200">
-                    <ShieldCheck className="w-5 h-5 text-[#D9B25F]" />
+                  <span className="inline-flex items-center gap-2 text-slate-100">
+                    <ShieldCheck className="w-5 h-5 text-sky-300" />
                     100% Transparent Fee Structure
                   </span>
-                  <span className="inline-flex items-center gap-2 text-slate-200">
-                    <Award className="w-5 h-5 text-[#D9B25F]" />
-                    Merit & Aptitude Scholarships
+                  <span className="inline-flex items-center gap-2 text-slate-100">
+                    <Award className="w-5 h-5 text-sky-300" />
+                    Merit &amp; Aptitude Scholarships
                   </span>
-                  <span className="inline-flex items-center gap-2 text-slate-200">
-                    <Calendar className="w-5 h-5 text-[#D9B25F]" />
+                  <span className="inline-flex items-center gap-2 text-slate-100">
+                    <Calendar className="w-5 h-5 text-sky-300" />
                     Flexible Monthly EMI Options
                   </span>
                 </div>
@@ -2096,16 +2417,16 @@ const HomePage = ({
                 <button
                   type="button"
                   onClick={() => openModal('scholarship')}
-                  className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm shadow-lg transition hover:brightness-95"
+                  className="w-full py-4 px-6 rounded-xl bg-white hover:bg-sky-50 text-[#194061] font-extrabold text-sm shadow-lg transition cursor-pointer"
                 >
                   Check Your Scholarship Eligibility
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('fees')}
-                  className="w-full py-3.5 px-6 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#00597B] hover:bg-[#0A6E94] border border-white/15 text-white font-semibold text-sm transition cursor-pointer"
                 >
-                  Explore Fees & EMI Guide
+                  Explore Fees &amp; EMI Guide
                 </button>
               </div>
             </div>
@@ -2113,55 +2434,64 @@ const HomePage = ({
         </div>
       </section>
 
-      {/* SECTION 9: STUDENT TESTIMONIALS CAROUSEL */}
-      <section className="py-20 bg-[#F4F7FB]">
+      {/* SECTION 9: STUDENT TESTIMONIALS (HUMAN EDITORIAL QUOTE SPREAD) */}
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="Student Voices"
-            title="Stories From Our Aspiring Professionals"
-            subtitle="Hear how APT Advantage’s practical training, grooming, and placement guidance helped students step into global service careers."
+            title="Stories From Our"
+            accentWord="Aspiring Professionals"
+            subtitle="Hear how practical training, grooming, and placement mentoring helped students step into global service careers."
             auditMode={auditMode}
             auditType="provisional"
             auditLabel="Sample Demo Testimonials"
           />
 
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm relative">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div className="flex items-center gap-1 text-[#C89B3C]">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Active Quote Spread */}
+            <div className="lg:col-span-8 bg-[#FAF9F6] rounded-3xl p-8 sm:p-10 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                  <div className="flex items-center gap-1 text-[#C87928]">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="font-mono-code px-3 py-1 rounded-lg bg-[#E8F3F7] text-[#00597B] text-xs font-bold">
+                    Track: {TESTIMONIALS_DATA[testimonialIdx].course}
+                  </span>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#F4F7FB] text-[#0B1F3A] text-xs font-bold">
-                  Programme: {TESTIMONIALS_DATA[testimonialIdx].course}
-                </span>
+
+                <blockquote className="text-xl sm:text-2xl font-serif-accent italic text-[#112A42] leading-relaxed">
+                  “{TESTIMONIALS_DATA[testimonialIdx].quote}”
+                </blockquote>
               </div>
 
-              <blockquote className="text-lg sm:text-xl text-[#0B1F3A] font-medium leading-relaxed">
-                "{TESTIMONIALS_DATA[testimonialIdx].quote}"
-              </blockquote>
-
-              <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <div className="font-bold text-[#0B1F3A]">{TESTIMONIALS_DATA[testimonialIdx].name}</div>
-                  <div className="text-xs text-[#475569]">{TESTIMONIALS_DATA[testimonialIdx].role}</div>
+              <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-full bg-[#194061] text-white font-bold text-sm flex items-center justify-center">
+                    {TESTIMONIALS_DATA[testimonialIdx].initials}
+                  </div>
+                  <div>
+                    <div className="font-bold text-[#112A42]">{TESTIMONIALS_DATA[testimonialIdx].name}</div>
+                    <div className="text-xs text-slate-500">{TESTIMONIALS_DATA[testimonialIdx].role}</div>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => openModal('video', '', TESTIMONIALS_DATA[testimonialIdx])}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-semibold hover:bg-[#132D52] transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white text-xs font-semibold transition cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current text-[#D9B25F]" />
+                    <Play className="w-3.5 h-3.5 fill-current" />
                     Watch Video ({TESTIMONIALS_DATA[testimonialIdx].videoDuration})
                   </button>
                   <button
                     type="button"
                     onClick={prevTestimonial}
                     aria-label="Previous testimonial"
-                    className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-[#0B1F3A] hover:bg-[#F4F7FB]"
+                    className="w-9 h-9 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-[#194061] hover:bg-slate-50 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -2169,79 +2499,141 @@ const HomePage = ({
                     type="button"
                     onClick={nextTestimonial}
                     aria-label="Next testimonial"
-                    className="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-[#0B1F3A] hover:bg-[#F4F7FB]"
+                    className="w-9 h-9 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-[#194061] hover:bg-slate-50 cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* SECTION 10: FREQUENTLY ASKED QUESTIONS */}
-      <section className="py-20 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Admissions & Career FAQs"
-            title="Frequently Asked Questions"
-            subtitle="Clear answers for students and parents on eligibility, durations, placement assistance, scholarships, and international exposure."
-          />
-
-          <div className="space-y-3">
-            {FAQS_DATA.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-slate-200 overflow-hidden bg-white"
-                >
+            {/* Right Story Selector List */}
+            <div className="lg:col-span-4 flex flex-col gap-2.5">
+              {TESTIMONIALS_DATA.map((item, idx) => {
+                const active = idx === testimonialIdx;
+                return (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full text-left px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#F4F7FB]/60 transition"
+                    onClick={() => setTestimonialIdx(idx)}
+                    className={`text-left p-4 rounded-2xl border transition flex items-center gap-3.5 cursor-pointer flex-1 ${
+                      active
+                        ? 'bg-[#194061] text-white border-[#194061]'
+                        : 'bg-white text-[#112A42] border-slate-200 hover:border-[#00597B]/50'
+                    }`}
                   >
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A7222] block mb-0.5">
-                        {faq.topic}
-                      </span>
-                      <span className="font-bold text-sm sm:text-base text-[#0B1F3A]">{faq.q}</span>
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        active ? 'bg-[#00597B] text-white' : 'bg-[#E8F3F7] text-[#00597B]'
+                      }`}
+                    >
+                      {item.initials}
                     </div>
-                    <ChevronDown
-                      className={`w-5 h-5 text-[#0B1F3A] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold truncate">{item.name}</div>
+                      <div className={`text-xs truncate ${active ? 'text-sky-200' : 'text-slate-500'}`}>
+                        {item.course} • {item.videoDuration} Story
+                      </div>
+                    </div>
                   </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-sm text-[#475569] leading-relaxed border-t border-slate-100">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 11: FINAL CONVERSION SECTION */}
-      <section className="py-20 bg-gradient-to-r from-[#0B1F3A] via-[#132D52] to-[#0B1F3A] text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-[#C89B3C]/20 border border-[#C89B3C]/40 text-xs font-bold uppercase tracking-widest text-[#D9B25F] mb-4">
+      {/* SECTION 10: FREQUENTLY ASKED QUESTIONS (2-COLUMN EDITORIAL SPLIT) */}
+      <section className="py-20 bg-[#FAF9F6] border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-24">
+              <SectionHeader
+                eyebrow="Admissions & Career FAQs"
+                title="Questions"
+                accentWord="Answered Clearly"
+                subtitle="Everything students and parents ask about eligibility, durations, placement assistance, scholarships, and Thailand immersion."
+              />
+              <div className="bg-white rounded-2xl p-6 border border-slate-200">
+                <div className="text-sm font-bold text-[#194061]">Prefer talking to a human counsellor?</div>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                  Speak directly with our Park Street, Kolkata admissions desk ({SITE_CONFIG.hours}).
+                </p>
+                <div className="mt-4 flex flex-col gap-2">
+                  <a
+                    href={SITE_CONFIG.phoneHref}
+                    className="py-2.5 px-4 rounded-xl bg-[#194061] text-white text-xs font-bold text-center"
+                  >
+                    Call {SITE_CONFIG.phoneDisplay}
+                  </a>
+                  <a
+                    href={SITE_CONFIG.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold text-center"
+                  >
+                    Chat on WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 space-y-3">
+              {FAQS_DATA.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      className="w-full text-left px-6 py-4.5 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition cursor-pointer"
+                    >
+                      <div>
+                        <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#00597B] block mb-0.5">
+                          {faq.topic}
+                        </span>
+                        <span className="font-bold text-sm sm:text-base text-[#112A42]">{faq.q}</span>
+                      </div>
+                      <span className="w-7 h-7 rounded-lg bg-[#FAF9F6] border border-slate-200 flex items-center justify-center shrink-0 text-[#194061]">
+                        {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5 pt-2 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 11: FINAL CONVERSION BAND */}
+      <section className="py-20 bg-[#00597B] text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 opacity-20">
+          <WingStreakAccent className="w-64 h-36" light />
+        </div>
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span className="font-mono-code inline-block text-xs font-bold uppercase tracking-[0.18em] text-sky-100 mb-3">
             Admissions Open • Park Street, Kolkata
           </span>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
-            Your Dream Career Starts With One Step.
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+            Your Dream Career Starts With{' '}
+            <span className="font-serif-accent italic font-semibold text-sky-100">One Step.</span>
           </h2>
-          <p className="mt-4 text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
-            Speak with our admission counsellors to choose the right diploma track, check scholarship eligibility, and plan your future in aviation, travel, and hospitality.
+          <p className="mt-4 text-sky-100 max-w-2xl mx-auto text-base sm:text-lg">
+            Speak with our admission counsellors to choose the right diploma track, check scholarship eligibility, and plan
+            your future in aviation, travel, and hospitality.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => openModal('enquiry')}
-              className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm shadow-lg transition hover:brightness-95 inline-flex items-center gap-2"
+              className="px-7 py-3.5 rounded-xl bg-white hover:bg-sky-50 text-[#194061] font-extrabold text-sm shadow-lg transition inline-flex items-center gap-2 cursor-pointer"
             >
               Apply Now
               <ArrowRight className="w-4 h-4" />
@@ -2249,17 +2641,17 @@ const HomePage = ({
             <button
               type="button"
               onClick={() => openModal('callback')}
-              className="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-white font-semibold text-sm transition inline-flex items-center gap-2"
+              className="px-7 py-3.5 rounded-xl bg-[#194061] hover:bg-[#112A42] text-white font-bold text-sm transition inline-flex items-center gap-2 cursor-pointer"
             >
-              <Phone className="w-4 h-4 text-[#D9B25F]" />
+              <Phone className="w-4 h-4 text-sky-300" />
               Talk to an Admission Counsellor
             </button>
             <button
               type="button"
               onClick={() => openModal('brochure')}
-              className="px-7 py-3.5 rounded-xl bg-white text-[#0B1F3A] hover:bg-slate-100 font-bold text-sm transition inline-flex items-center gap-2"
+              className="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition inline-flex items-center gap-2 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[#C89B3C]" />
+              <Download className="w-4 h-4" />
               Download Course Brochure
             </button>
           </div>
@@ -2270,7 +2662,7 @@ const HomePage = ({
 };
 
 // ============================================================================
-// 7. COMPLETE INNER PAGES
+// 7. INNER PAGES (CONSISTENT EDITORIAL DESIGN SYSTEM)
 // ============================================================================
 
 const PageBanner = ({
@@ -2288,18 +2680,21 @@ const PageBanner = ({
   auditType?: 'verified' | 'provisional';
   auditLabel?: string;
 }) => (
-  <section className="bg-gradient-to-r from-[#0B1F3A] to-[#132D52] text-white py-14 sm:py-18">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section className="bg-[#194061] text-white py-14 sm:py-16 relative overflow-hidden">
+    <div className="absolute right-6 top-6 opacity-25">
+      <WingStreakAccent className="w-36 h-20" light />
+    </div>
+    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {eyebrow && (
-        <span className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-[#D9B25F] mb-3">
+        <span className="font-mono-code inline-block text-xs font-bold uppercase tracking-[0.18em] text-sky-200 mb-3">
           {eyebrow}
         </span>
       )}
-      <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
+      <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
         {title}
         {auditType && <AuditBadge auditMode={auditMode} type={auditType} label={auditLabel} />}
       </h1>
-      {subtitle && <p className="mt-4 text-slate-300 max-w-3xl text-base sm:text-lg">{subtitle}</p>}
+      {subtitle && <p className="mt-4 text-slate-200 max-w-3xl text-base sm:text-lg">{subtitle}</p>}
     </div>
   </section>
 );
@@ -2317,20 +2712,22 @@ const AboutPage = ({ openModal, auditMode }: { openModal: OpenModalFn; auditMode
     <section className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F3A]">More Than an Air Hostess Institute</h2>
-          <p className="text-[#475569] leading-relaxed">
-            Founded in 2010 in the heart of Park Street, Kolkata, APT Advantage was established with a clear purpose: to bridge the gap between academic education and the real-world expectations of domestic and international airlines, airports, travel agencies, and 5-star hotels.
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#112A42]">More Than an Air Hostess Institute</h2>
+          <p className="text-slate-600 leading-relaxed">
+            Founded in 2010 in the heart of Park Street, Kolkata, APT Advantage was established with a clear purpose: to
+            bridge the gap between academic education and the real-world expectations of domestic and international
+            airlines, airports, travel agencies, and 5-star hotels.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-slate-200">
-              <h3 className="font-bold text-[#0B1F3A] mb-1">Our Vision</h3>
-              <p className="text-xs text-[#475569] leading-relaxed">
+            <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-slate-200">
+              <h3 className="font-bold text-[#194061] mb-1">Our Vision</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 To be Eastern India’s most trusted gateway to global careers in aviation, travel, and luxury hospitality.
               </p>
             </div>
-            <div className="p-5 rounded-2xl bg-[#F4F7FB] border border-slate-200">
-              <h3 className="font-bold text-[#0B1F3A] mb-1">Our Mission</h3>
-              <p className="text-xs text-[#475569] leading-relaxed">
+            <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-slate-200">
+              <h3 className="font-bold text-[#194061] mb-1">Our Mission</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Deliver practical APT 360 training, international immersion, and transparent, affordable career education.
               </p>
             </div>
@@ -2338,7 +2735,7 @@ const AboutPage = ({ openModal, auditMode }: { openModal: OpenModalFn; auditMode
           <button
             type="button"
             onClick={() => openModal('enquiry')}
-            className="px-6 py-3 rounded-xl bg-[#0B1F3A] text-white font-bold text-sm hover:bg-[#132D52] transition"
+            className="px-6 py-3 rounded-xl bg-[#00597B] text-white font-bold text-sm hover:bg-[#004560] transition cursor-pointer"
           >
             Book a Park Street Campus Visit
           </button>
@@ -2351,11 +2748,12 @@ const AboutPage = ({ openModal, auditMode }: { openModal: OpenModalFn; auditMode
       </div>
     </section>
 
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6] border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Park Street Campus"
-          title="Practical Training Facilities"
+          title="Practical Training"
+          accentWord="Facilities"
           subtitle="Our Kolkata campus is equipped for hands-on grooming, simulation, and technical reservations training."
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -2365,12 +2763,12 @@ const AboutPage = ({ openModal, auditMode }: { openModal: OpenModalFn; auditMode
             { title: 'GDS / Galileo Computer Lab', desc: 'Hands-on reservation systems training for airline and travel agency careers.' },
             { title: 'Mock Interview Suites', desc: 'Panel interview and group discussion rooms built to mirror airline HR rounds.' },
           ].map((fac, i) => (
-            <div key={i} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-[#0B1F3A] text-[#D9B25F] flex items-center justify-center font-bold text-sm mb-4">
+            <div key={i} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+              <div className="font-mono-code w-10 h-10 rounded-xl bg-[#E8F3F7] text-[#00597B] flex items-center justify-center font-bold text-sm mb-4">
                 0{i + 1}
               </div>
-              <h3 className="font-bold text-[#0B1F3A]">{fac.title}</h3>
-              <p className="mt-2 text-xs text-[#475569] leading-relaxed">{fac.desc}</p>
+              <h3 className="font-bold text-[#112A42]">{fac.title}</h3>
+              <p className="mt-2 text-xs text-slate-600 leading-relaxed">{fac.desc}</p>
             </div>
           ))}
         </div>
@@ -2402,7 +2800,7 @@ const CoursesPage = ({
         auditType="provisional"
         auditLabel="Durations Editable in CMS"
       />
-      <section className="py-16 bg-[#F4F7FB]">
+      <section className="py-16 bg-[#FAF9F6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-2 mb-8">
             {categories.map((cat) => (
@@ -2410,10 +2808,10 @@ const CoursesPage = ({
                 key={cat}
                 type="button"
                 onClick={() => setFilter(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition ${
+                className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
                   filter === cat
-                    ? 'bg-[#0B1F3A] text-white'
-                    : 'bg-white text-[#475569] border border-slate-200 hover:border-[#C89B3C]'
+                    ? 'bg-[#194061] text-white'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-[#00597B]'
                 }`}
               >
                 {cat}
@@ -2423,34 +2821,38 @@ const CoursesPage = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
             {filtered.map((course) => (
-              <div key={course.id} className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+              <div key={course.id} className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
                 <div className="h-48 relative">
                   <SafeImage src={course.image} alt={course.title} className="w-full h-full object-cover" />
                   <div className="absolute top-4 left-4 flex gap-2">
-                    <span className="px-3 py-1 rounded-full bg-[#C89B3C] text-[#0B1F3A] text-xs font-bold">{course.code}</span>
-                    <span className="px-3 py-1 rounded-full bg-white text-[#0B1F3A] text-xs font-bold">{course.duration}</span>
+                    <span className="font-mono-code px-3 py-1 rounded-lg bg-[#00597B] text-white text-xs font-bold">
+                      {course.code}
+                    </span>
+                    <span className="px-3 py-1 rounded-lg bg-white text-[#194061] text-xs font-bold">
+                      {course.duration}
+                    </span>
                   </div>
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-xl font-bold text-[#0B1F3A]">{course.title}</h3>
-                    <p className="mt-2 text-sm text-[#475569]">{course.tagline}</p>
-                    <div className="mt-4 text-xs text-[#0B1F3A] font-semibold">
-                      Eligibility: <span className="font-normal text-[#475569]">{course.eligibility}</span>
+                    <h3 className="text-xl font-extrabold text-[#112A42]">{course.title}</h3>
+                    <p className="mt-2 text-sm text-slate-600">{course.tagline}</p>
+                    <div className="mt-4 text-xs text-[#194061] font-semibold">
+                      Eligibility: <span className="font-normal text-slate-600">{course.eligibility}</span>
                     </div>
                   </div>
                   <div className="mt-6 flex gap-3">
                     <button
                       type="button"
                       onClick={() => navigate('course-detail', course.id)}
-                      className="flex-1 py-2.5 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold hover:bg-[#132D52] transition"
+                      className="flex-1 py-2.5 rounded-xl bg-[#194061] text-white text-xs font-bold hover:bg-[#112A42] transition cursor-pointer"
                     >
-                      Full Syllabus & Details
+                      Full Syllabus &amp; Details
                     </button>
                     <button
                       type="button"
                       onClick={() => openModal('enquiry', `${course.code} - ${course.title}`)}
-                      className="flex-1 py-2.5 rounded-xl bg-[#C89B3C] text-[#0B1F3A] text-xs font-bold hover:bg-[#D9B25F] transition"
+                      className="flex-1 py-2.5 rounded-xl bg-[#00597B] text-white text-xs font-bold hover:bg-[#004560] transition cursor-pointer"
                     >
                       Enquire Now
                     </button>
@@ -2478,59 +2880,63 @@ const CourseDetailPage = ({
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-[#0B1F3A] to-[#132D52] text-white py-14">
+      <section className="bg-[#194061] text-white py-14 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigate('courses')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D9B25F] hover:underline mb-4"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200 hover:underline mb-4 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to All Courses
           </button>
           <div className="flex flex-wrap items-center gap-3 mb-3">
-            <span className="px-3 py-1 rounded-full bg-[#C89B3C] text-[#0B1F3A] text-xs font-bold">{course.code}</span>
-            <span className="px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold">
+            <span className="font-mono-code px-3 py-1 rounded-lg bg-[#00597B] text-white text-xs font-bold">
+              {course.code}
+            </span>
+            <span className="px-3 py-1 rounded-lg bg-white/10 text-white text-xs font-semibold">
               Provisional Duration: {course.duration}
             </span>
             <AuditBadge auditMode={auditMode} type="provisional" label="Validate Duration Before Launch" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold">{course.title}</h1>
-          <p className="mt-3 text-slate-300 max-w-3xl">{course.tagline}</p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold">{course.title}</h1>
+          <p className="mt-3 text-slate-200 max-w-3xl">{course.tagline}</p>
         </div>
       </section>
 
-      <section className="py-16 bg-[#F4F7FB]">
+      <section className="py-16 bg-[#FAF9F6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200">
-              <h2 className="text-xl font-bold text-[#0B1F3A] mb-4">Programme Overview & Curriculum</h2>
+              <h2 className="text-xl font-extrabold text-[#112A42] mb-4">Programme Overview &amp; Curriculum</h2>
               <div className="space-y-4">
                 {course.curriculum.map((mod, idx) => (
-                  <div key={idx} className="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200/60">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#9A7222]">{mod.module}</div>
-                    <div className="font-bold text-[#0B1F3A] mt-0.5">{mod.title}</div>
-                    <p className="text-xs text-[#475569] mt-1 leading-relaxed">{mod.topics}</p>
+                  <div key={idx} className="p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200/80">
+                    <div className="font-mono-code text-xs font-bold uppercase tracking-wider text-[#00597B]">
+                      {mod.module}
+                    </div>
+                    <div className="font-bold text-[#112A42] mt-0.5">{mod.title}</div>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{mod.topics}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200">
-              <h2 className="text-xl font-bold text-[#0B1F3A] mb-4">Included APT 360 Practical Modules</h2>
+              <h2 className="text-xl font-extrabold text-[#112A42] mb-4">Included APT 360 Practical Modules</h2>
               <div className="flex flex-wrap gap-2">
                 {course.apt360Included.map((m, i) => (
-                  <span key={i} className="px-3.5 py-1.5 rounded-full bg-[#0B1F3A] text-[#D9B25F] text-xs font-semibold">
+                  <span key={i} className="px-3.5 py-1.5 rounded-full bg-[#E8F3F7] text-[#00597B] text-xs font-bold">
                     {m}
                   </span>
                 ))}
               </div>
               <div className="mt-6 pt-6 border-t border-slate-100">
-                <h3 className="font-bold text-[#0B1F3A] text-sm mb-2">Career Pathways</h3>
+                <h3 className="font-bold text-[#112A42] text-sm mb-2">Career Pathways</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {course.careerPathways.map((cp, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-[#475569]">
-                      <CheckCircle2 className="w-4 h-4 text-[#C89B3C]" />
+                    <div key={i} className="flex items-center gap-2 text-xs text-slate-600">
+                      <CheckCircle2 className="w-4 h-4 text-[#00597B]" />
                       <span>{cp}</span>
                     </div>
                   ))}
@@ -2539,9 +2945,9 @@ const CourseDetailPage = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm lg:sticky lg:top-24">
-            <h3 className="text-lg font-bold text-[#0B1F3A] mb-1">Enquire for {course.code}</h3>
-            <p className="text-xs text-[#475569] mb-5">
+          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs lg:sticky lg:top-24">
+            <h3 className="text-lg font-extrabold text-[#112A42] mb-1">Enquire for {course.code}</h3>
+            <p className="text-xs text-slate-600 mb-5">
               Get confirmed batch dates, fee structure, EMI plans, and scholarship eligibility.
             </p>
             <EnquiryFormCore mode="enquiry" defaultCourse={`${course.code} - ${course.title}`} compact />
@@ -2562,7 +2968,7 @@ const Apt360Page = ({ openModal, auditMode }: { openModal: OpenModalFn; auditMod
       auditType="verified"
       auditLabel="Verified APT 360"
     />
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Apt360Explorer auditMode={auditMode} openModal={openModal} />
       </div>
@@ -2584,22 +2990,24 @@ const ThailandPage = ({ openModal, auditMode }: { openModal: OpenModalFn; auditM
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
           {[IMAGES.thailand1, IMAGES.thailand2, IMAGES.thailand3].map((img, i) => (
-            <div key={i} className="rounded-2xl overflow-hidden h-64 border border-slate-200 shadow-sm">
+            <div key={i} className="rounded-2xl overflow-hidden h-64 border border-slate-200 shadow-xs">
               <SafeImage src={img} alt={`Thailand Immersion Gallery ${i + 1}`} className="w-full h-full object-cover" />
             </div>
           ))}
         </div>
-        <div className="bg-[#F4F7FB] rounded-3xl p-8 border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="bg-[#FAF9F6] rounded-3xl p-8 border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold text-[#0B1F3A]">Which Programmes Include Thailand Immersion?</h2>
-            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              The Thailand International Immersion Programme is featured in flagship tracks such as DASM (Diploma in Advanced Service Management) and designated international-exposure batches. Speak with our counsellors for upcoming travel calendars and eligibility.
+            <h2 className="text-2xl font-extrabold text-[#112A42]">Which Programmes Include Thailand Immersion?</h2>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              The Thailand International Immersion Programme is featured in flagship tracks such as DASM (Diploma in
+              Advanced Service Management) and designated international-exposure batches. Speak with our counsellors for
+              upcoming travel calendars and eligibility.
             </p>
           </div>
           <button
             type="button"
             onClick={() => openModal('enquiry', 'DASM - Diploma in Advanced Service Management')}
-            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm shrink-0"
+            className="px-6 py-3.5 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white font-bold text-sm shrink-0 cursor-pointer"
           >
             Enquire About Thailand Immersion
           </button>
@@ -2619,18 +3027,19 @@ const InternshipPage = ({ openModal, auditMode }: { openModal: OpenModalFn; audi
       auditType="provisional"
       auditLabel="Details Verified Upon Official Counselling"
     />
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
-          <h2 className="text-2xl font-bold text-[#0B1F3A] mb-2">Structured Programme Information</h2>
-          <p className="text-sm text-[#475569] mb-6">
-            To maintain 100% transparency, verified destination, stipend, duration, and visa details are shared directly by our official counselling desk based on current international partner openings.
+        <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xs">
+          <h2 className="text-2xl font-extrabold text-[#112A42] mb-2">Structured Programme Information</h2>
+          <p className="text-sm text-slate-600 mb-6">
+            To maintain 100% transparency, verified destination, stipend, duration, and visa details are shared directly by
+            our official counselling desk based on current international partner openings.
           </p>
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
             {INTERNSHIP_CRITERIA.map((row, idx) => (
               <div key={idx} className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">{row.label}</div>
-                <div className="sm:col-span-2 text-sm text-[#475569]">{row.value}</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#194061]">{row.label}</div>
+                <div className="sm:col-span-2 text-sm text-slate-600">{row.value}</div>
               </div>
             ))}
           </div>
@@ -2638,7 +3047,7 @@ const InternshipPage = ({ openModal, auditMode }: { openModal: OpenModalFn; audi
             <button
               type="button"
               onClick={() => openModal('enquiry')}
-              className="px-6 py-3.5 rounded-xl bg-[#0B1F3A] text-white font-bold text-sm hover:bg-[#132D52] transition"
+              className="px-6 py-3.5 rounded-xl bg-[#194061] text-white font-bold text-sm hover:bg-[#112A42] transition cursor-pointer"
             >
               Enquire for Current Internship Openings
             </button>
@@ -2668,29 +3077,32 @@ const PlacementsPage = ({ openModal, auditMode }: { openModal: OpenModalFn; audi
       auditType="verified"
       auditLabel="100% Placement Assistance"
     />
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {PLACEMENT_STEPS.map((st) => (
-            <div key={st.step} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-              <div className="text-3xl font-black text-[#C89B3C]/40 mb-3">{st.step}</div>
-              <h3 className="text-base font-bold text-[#0B1F3A]">{st.title}</h3>
-              <p className="mt-2 text-xs text-[#475569] leading-relaxed">{st.desc}</p>
+            <div key={st.step} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+              <div className="font-mono-code text-sm font-bold px-2.5 py-1 rounded-md bg-[#00597B] text-white inline-block mb-3">
+                {st.step}
+              </div>
+              <h3 className="text-base font-extrabold text-[#112A42]">{st.title}</h3>
+              <p className="mt-2 text-xs text-slate-600 leading-relaxed">{st.desc}</p>
             </div>
           ))}
         </div>
 
         <div className="bg-white rounded-3xl p-8 border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
-            <h3 className="text-xl font-bold text-[#0B1F3A]">Want to Review Recent Placement Outcomes?</h3>
-            <p className="text-sm text-[#475569] mt-1">
-              Visit our Park Street campus or request a counselling session to view verified alumni records and interview schedules.
+            <h3 className="text-xl font-extrabold text-[#112A42]">Want to Review Recent Placement Outcomes?</h3>
+            <p className="text-sm text-slate-600 mt-1">
+              Visit our Park Street campus or request a counselling session to view verified alumni records and interview
+              schedules.
             </p>
           </div>
           <button
             type="button"
             onClick={() => openModal('callback')}
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#C89B3C] to-[#D9B25F] text-[#0B1F3A] font-bold text-sm shrink-0"
+            className="px-6 py-3 rounded-xl bg-[#00597B] hover:bg-[#004560] text-white font-bold text-sm shrink-0 cursor-pointer"
           >
             Speak With Placement Desk
           </button>
@@ -2710,34 +3122,36 @@ const FeesPage = ({ auditMode }: { auditMode: boolean }) => (
       auditType="verified"
       auditLabel="No Unverified Fees Published"
     />
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-6 space-y-5">
           <div className="bg-white rounded-3xl p-7 border border-slate-200">
-            <h2 className="text-xl font-bold text-[#0B1F3A] mb-3">Why We Share Personalised Fee Plans</h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
-              Fee structures depend on the diploma programme you select (DASM, DATM, DCCT, or DHOTM), applicable merit scholarships, and your chosen EMI schedule. Our counsellors provide a clear, written fee breakdown during counselling.
+            <h2 className="text-xl font-extrabold text-[#112A42] mb-3">Why We Share Personalised Fee Plans</h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Fee structures depend on the diploma programme you select (DASM, DATM, DCCT, or DHOTM), applicable merit
+              scholarships, and your chosen EMI schedule. Our counsellors provide a clear, written fee breakdown during
+              counselling.
             </p>
-            <ul className="mt-5 space-y-3 text-sm text-[#0F172A]">
+            <ul className="mt-5 space-y-3 text-sm text-slate-800">
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#C89B3C] shrink-0" />
-                <span>Merit & aptitude-based scholarship assessment for eligible students.</span>
+                <CheckCircle2 className="w-5 h-5 text-[#00597B] shrink-0" />
+                <span>Merit &amp; aptitude-based scholarship assessment for eligible students.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#C89B3C] shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#00597B] shrink-0" />
                 <span>Easy monthly EMI and instalment options for parents.</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#C89B3C] shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#00597B] shrink-0" />
                 <span>Zero hidden charges—complete clarity before enrolment.</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="lg:col-span-6 bg-white rounded-3xl p-7 border border-slate-200 shadow-sm">
-          <h3 className="text-xl font-bold text-[#0B1F3A] mb-1">Check Your Scholarship Eligibility</h3>
-          <p className="text-xs text-[#475569] mb-5">
+        <div className="lg:col-span-6 bg-white rounded-3xl p-7 border border-slate-200 shadow-xs">
+          <h3 className="text-xl font-extrabold text-[#112A42] mb-1">Check Your Scholarship Eligibility</h3>
+          <p className="text-xs text-slate-600 mb-5">
             Fill out the quick form below to receive official fee, scholarship, and EMI details.
           </p>
           <EnquiryFormCore mode="scholarship" />
@@ -2762,7 +3176,7 @@ const TestimonialsPage = ({ openModal, auditMode }: { openModal: OpenModalFn; au
         auditType="provisional"
         auditLabel="Sample Demo Stories"
       />
-      <section className="py-16 bg-[#F4F7FB]">
+      <section className="py-16 bg-[#FAF9F6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-2 mb-8">
             {filters.map((f) => (
@@ -2770,10 +3184,8 @@ const TestimonialsPage = ({ openModal, auditMode }: { openModal: OpenModalFn; au
                 key={f}
                 type="button"
                 onClick={() => setCourseFilter(f)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition ${
-                  courseFilter === f
-                    ? 'bg-[#0B1F3A] text-white'
-                    : 'bg-white text-[#475569] border border-slate-200'
+                className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
+                  courseFilter === f ? 'bg-[#194061] text-white' : 'bg-white text-slate-600 border border-slate-200'
                 }`}
               >
                 {f}
@@ -2783,29 +3195,36 @@ const TestimonialsPage = ({ openModal, auditMode }: { openModal: OpenModalFn; au
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {list.map((t) => (
-              <div key={t.id} className="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div key={t.id} className="bg-white rounded-3xl p-7 border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="px-3 py-1 rounded-full bg-[#F4F7FB] text-[#0B1F3A] text-xs font-bold">{t.course}</span>
-                    <div className="flex text-[#C89B3C]">
+                    <span className="font-mono-code px-3 py-1 rounded-lg bg-[#E8F3F7] text-[#00597B] text-xs font-bold">
+                      {t.course}
+                    </span>
+                    <div className="flex text-[#C87928]">
                       {[...Array(t.rating)].map((_, i) => (
                         <Star key={i} className="w-4 h-4 fill-current" />
                       ))}
                     </div>
                   </div>
-                  <p className="text-[#0B1F3A] leading-relaxed">"{t.quote}"</p>
+                  <p className="text-[#112A42] font-serif-accent italic text-lg leading-relaxed">“{t.quote}”</p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="font-bold text-sm text-[#0B1F3A]">{t.name}</div>
-                    <div className="text-xs text-[#475569]">{t.role}</div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-[#194061] text-white text-xs font-bold flex items-center justify-center">
+                      {t.initials}
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm text-[#112A42]">{t.name}</div>
+                      <div className="text-xs text-slate-500">{t.role}</div>
+                    </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => openModal('video', '', t)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#00597B] text-white text-xs font-semibold cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current text-[#D9B25F]" />
+                    <Play className="w-3.5 h-3.5 fill-current" />
                     Video
                   </button>
                 </div>
@@ -2828,39 +3247,39 @@ const ContactPage = ({ auditMode }: { auditMode: boolean }) => (
       auditType="verified"
       auditLabel="Verified Campus Address & Phone"
     />
-    <section className="py-16 bg-[#F4F7FB]">
+    <section className="py-16 bg-[#FAF9F6]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-white rounded-3xl p-7 border border-slate-200 space-y-5">
-            <h2 className="text-xl font-bold text-[#0B1F3A]">Official Contact Details</h2>
+            <h2 className="text-xl font-extrabold text-[#112A42]">Official Contact Details</h2>
             <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
+              <MapPin className="w-5 h-5 text-[#00597B] shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">Campus Address</div>
-                <p className="text-sm text-[#475569] mt-0.5">{SITE_CONFIG.address}</p>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#194061]">Campus Address</div>
+                <p className="text-sm text-slate-600 mt-0.5">{SITE_CONFIG.address}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Phone className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
+              <Phone className="w-5 h-5 text-[#00597B] shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">Admissions Helpline</div>
-                <a href={SITE_CONFIG.phoneHref} className="text-sm font-bold text-[#0B1F3A] hover:text-[#C89B3C]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#194061]">Admissions Helpline</div>
+                <a href={SITE_CONFIG.phoneHref} className="text-sm font-bold text-[#112A42] hover:text-[#00597B]">
                   {SITE_CONFIG.phoneDisplay}
                 </a>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Clock className="w-5 h-5 text-[#C89B3C] shrink-0 mt-0.5" />
+              <Clock className="w-5 h-5 text-[#00597B] shrink-0 mt-0.5" />
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0B1F3A]">Counselling Hours</div>
-                <p className="text-sm text-[#475569] mt-0.5">{SITE_CONFIG.hours}</p>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#194061]">Counselling Hours</div>
+                <p className="text-sm text-slate-600 mt-0.5">{SITE_CONFIG.hours}</p>
               </div>
             </div>
 
             <div className="pt-3 flex flex-wrap gap-3">
               <a
                 href={SITE_CONFIG.phoneHref}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B1F3A] text-white text-xs font-bold text-center"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#194061] text-white text-xs font-bold text-center"
               >
                 Call Now
               </a>
@@ -2875,17 +3294,20 @@ const ContactPage = ({ auditMode }: { auditMode: boolean }) => (
             </div>
           </div>
 
-          <div className="bg-[#0B1F3A] text-white rounded-3xl p-6">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#D9B25F] mb-1">Easy Connectivity</div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Located off Park Street (Mirza Ghalib Street), easily accessible via Park Street Metro Station and major Kolkata bus routes.
+          <div className="bg-[#194061] text-white rounded-3xl p-6">
+            <div className="font-mono-code text-xs font-bold uppercase tracking-wider text-sky-200 mb-1">
+              Easy Connectivity
+            </div>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              Located off Park Street (Mirza Ghalib Street), easily accessible via Park Street Metro Station and major
+              Kolkata bus routes.
             </p>
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-8 border border-slate-200 shadow-sm">
-          <h2 className="text-xl font-bold text-[#0B1F3A] mb-1">Admission Enquiry Form</h2>
-          <p className="text-xs text-[#475569] mb-6">
+        <div className="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-8 border border-slate-200 shadow-xs">
+          <h2 className="text-xl font-extrabold text-[#112A42] mb-1">Admission Enquiry Form</h2>
+          <p className="text-xs text-slate-600 mb-6">
             Submit your details and our Kolkata counselling team will get in touch at your preferred time.
           </p>
           <EnquiryFormCore mode="enquiry" />
@@ -2896,7 +3318,7 @@ const ContactPage = ({ auditMode }: { auditMode: boolean }) => (
 );
 
 // ============================================================================
-// 8. MAIN APPLICATION COMPONENT (CLIENT-SIDE ROUTER)
+// 8. MAIN APPLICATION COMPONENT (CLIENT-SIDE HASH ROUTER)
 // ============================================================================
 
 const VALID_PAGES: PageId[] = [
@@ -2955,11 +3377,7 @@ export default function App() {
     setCurrentPage(page);
     if (courseId) setSelectedCourseId(courseId);
     const nextHash =
-      page === 'course-detail'
-        ? `#course-detail/${courseId || selectedCourseId}`
-        : page === 'home'
-        ? '#home'
-        : `#${page}`;
+      page === 'course-detail' ? `#course-detail/${courseId || selectedCourseId}` : page === 'home' ? '#home' : `#${page}`;
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
@@ -2981,13 +3399,7 @@ export default function App() {
       case 'courses':
         return <CoursesPage navigate={navigate} openModal={openModal} auditMode={auditMode} />;
       case 'course-detail':
-        return (
-          <CourseDetailPage
-            courseId={selectedCourseId}
-            navigate={navigate}
-            auditMode={auditMode}
-          />
-        );
+        return <CourseDetailPage courseId={selectedCourseId} navigate={navigate} auditMode={auditMode} />;
       case 'apt360':
         return <Apt360Page openModal={openModal} auditMode={auditMode} />;
       case 'thailand':
@@ -3009,7 +3421,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0F172A] antialiased selection:bg-[#C89B3C]/30">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111827] antialiased selection:bg-[#00597B]/20 selection:text-[#194061]">
       <TopUtilityBar auditMode={auditMode} setAuditMode={setAuditMode} />
       <Header currentPage={currentPage} navigate={navigate} openModal={openModal} />
 
