@@ -11,6 +11,10 @@
   font-family: 'Playfair Display', Georgia, serif;
 }
 
+.font-script-hero {
+  font-family: 'Kaushan Script', cursive;
+}
+
 .font-mono-code {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
@@ -19,34 +23,9 @@
 .apt-wing-pattern {
   background-image: repeating-linear-gradient(
     32deg,
-    rgba(0, 89, 123, 0.06) 0px,
-    rgba(0, 89, 123, 0.06) 2px,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 2px,
     transparent 2px,
-    transparent 16px
+    transparent 18px
   );
-}
-
-.apt-ticket-notch {
-  position: relative;
-}
-
-.apt-ticket-notch::before,
-.apt-ticket-notch::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #faf9f6;
-  border: 1px solid #e2e8f0;
-  transform: translateY(-50%);
-}
-
-.apt-ticket-notch::before {
-  left: -8px;
-}
-
-.apt-ticket-notch::after {
-  right: -8px;
 }

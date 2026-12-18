@@ -112,6 +112,95 @@ const IMAGES = {
   campus: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
 };
 
+interface HeroSlide {
+  id: string;
+  tabLabel: string;
+  image: string;
+  imageAlt: string;
+  topNumber: string;
+  topLines: [string, string, string];
+  scriptTitle: string;
+  leadPrefix: string;
+  subtitle: string;
+  primaryCtaText: string;
+  primaryAction: { type: 'modal'; mode: Exclude<ModalType, 'video'>; course?: string } | { type: 'page'; page: PageId };
+  secondaryCtaText: string;
+  secondaryAction: { type: 'page'; page: PageId } | { type: 'modal'; mode: Exclude<ModalType, 'video'>; course?: string };
+  panelGradient: string;
+  arcFill: string;
+}
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 'aviation-careers',
+    tabLabel: '01 • Aviation & Hospitality',
+    image: IMAGES.heroMain,
+    imageAlt: 'Aspiring cabin crew and aviation professionals at APT Advantage',
+    topNumber: '2010',
+    topLines: ['PARK STREET', 'KOLKATA', 'SINCE'],
+    scriptTitle: 'Fly High!',
+    leadPrefix: 'With',
+    subtitle: 'APT Advantage — Aviation, Travel & Hospitality Career Training Since 2010',
+    primaryCtaText: 'ENROLL — FREE COUNSELLING',
+    primaryAction: { type: 'modal', mode: 'enquiry' },
+    secondaryCtaText: 'FIND YOUR PERFECT COURSE',
+    secondaryAction: { type: 'page', page: 'courses' },
+    panelGradient: 'from-[#00597B] via-[#074B6B] to-[#194061]',
+    arcFill: '#00597B',
+  },
+  {
+    id: 'apt-360',
+    tabLabel: '02 • APT 360 Studio Lab',
+    image: IMAGES.dcct,
+    imageAlt: 'Cabin crew simulation and practical training at APT Advantage',
+    topNumber: '360°',
+    topLines: ['PRACTICAL', 'STUDIO LABS', 'APT'],
+    scriptTitle: 'Cabin Ready!',
+    leadPrefix: 'With',
+    subtitle: 'Aircraft Cabin Simulation, GDS Galileo, Aviation First Aid, Swimming & Grooming',
+    primaryCtaText: 'BOOK A DEMO SESSION',
+    primaryAction: { type: 'modal', mode: 'callback' },
+    secondaryCtaText: 'EXPLORE APT 360 MODULES',
+    secondaryAction: { type: 'page', page: 'apt360' },
+    panelGradient: 'from-[#194061] via-[#0D4C6D] to-[#00597B]',
+    arcFill: '#194061',
+  },
+  {
+    id: 'thailand-immersion',
+    tabLabel: '03 • Thailand Immersion',
+    image: IMAGES.thailand1,
+    imageAlt: 'Thailand International Immersion programme for APT Advantage students',
+    topNumber: 'GLOBAL',
+    topLines: ['THAILAND', 'IMMERSION', 'TRACK'],
+    scriptTitle: 'Go Global!',
+    leadPrefix: 'With',
+    subtitle: 'International Hospitality Exposure & Cultural Learning in Thailand',
+    primaryCtaText: 'ENQUIRE FOR THAILAND TRACK',
+    primaryAction: { type: 'modal', mode: 'enquiry', course: 'DASM - Diploma in Advanced Service Management' },
+    secondaryCtaText: 'VIEW THAILAND PROGRAMME',
+    secondaryAction: { type: 'page', page: 'thailand' },
+    panelGradient: 'from-[#00597B] via-[#0B4A68] to-[#143554]',
+    arcFill: '#00597B',
+  },
+  {
+    id: 'placements-scholarships',
+    tabLabel: '04 • Placements & EMIs',
+    image: IMAGES.dhotm,
+    imageAlt: 'Luxury hospitality and airline placement assistance at APT Advantage',
+    topNumber: '100%',
+    topLines: ['PLACEMENT', 'ASSISTANCE', 'CELL'],
+    scriptTitle: 'Launch Fast!',
+    leadPrefix: 'With',
+    subtitle: 'Short-Duration Diplomas, Merit Scholarships & Flexible Monthly EMI Plans',
+    primaryCtaText: 'CHECK SCHOLARSHIP ELIGIBILITY',
+    primaryAction: { type: 'modal', mode: 'scholarship' },
+    secondaryCtaText: 'EXPLORE PLACEMENT SUPPORT',
+    secondaryAction: { type: 'page', page: 'placements' },
+    panelGradient: 'from-[#163A59] via-[#0A4E6F] to-[#00597B]',
+    arcFill: '#163A59',
+  },
+];
+
 const USPS_DATA: Array<{
   id: string;
   num: string;
@@ -1716,161 +1805,240 @@ const HomePage = ({
   const [showCompare, setShowCompare] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
-  const [heroTrackIdx, setHeroTrackIdx] = useState(0);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const prevSlide = () => setSlideIdx((i) => (i === 0 ? HERO_SLIDES.length - 1 : i - 1));
+  const nextSlide = () => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length);
 
   const prevTestimonial = () => setTestimonialIdx((i) => (i === 0 ? TESTIMONIALS_DATA.length - 1 : i - 1));
   const nextTestimonial = () => setTestimonialIdx((i) => (i === TESTIMONIALS_DATA.length - 1 ? 0 : i + 1));
 
-  const activeHeroCourse = COURSES_DATA[heroTrackIdx] || COURSES_DATA[0];
+  const currentSlide = HERO_SLIDES[slideIdx] || HERO_SLIDES[0];
+
+  const handleHeroAction = (
+    action: HeroSlide['primaryAction'] | HeroSlide['secondaryAction']
+  ) => {
+    if (action.type === 'modal') {
+      openModal(action.mode, action.course || '');
+    } else {
+      navigate(action.page);
+    }
+  };
 
   return (
     <div>
-      {/* SECTION 1: EDITORIAL SPLIT HERO (NO GENERIC AI GLOWING BLOBS) */}
-      <section className="relative bg-[#FAF9F6] border-b border-slate-200 overflow-hidden">
-        {/* Subtle architectural diagonal wing lines echoing the official APT logo */}
-        <div className="absolute inset-y-0 right-0 w-1/2 apt-wing-pattern pointer-events-none opacity-80" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs mb-6">
-                <span className="w-2 h-2 rounded-full bg-[#00597B]" />
-                <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.14em] text-[#194061]">
-                  {SITE_CONFIG.heroEyebrow}
-                </span>
+      {/* SECTION 1: CURVED SPLIT HERO SLIDER (INSPIRED BY REFERENCE, 100% APT BRAND) */}
+      <section
+        className="relative bg-white border-b border-slate-200 overflow-hidden"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        aria-roledescription="carousel"
+        aria-label="APT Advantage Highlights"
+      >
+        <div className="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col md:flex-row">
+          {/* LEFT PHOTO PANEL */}
+          <div className="relative w-full md:w-[48%] lg:w-[47%] h-[300px] sm:h-[360px] md:h-auto overflow-hidden bg-slate-100">
+            {HERO_SLIDES.map((s, idx) => (
+              <div
+                key={s.id}
+                className={`absolute inset-0 transition-opacity duration-700 ${
+                  idx === slideIdx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                }`}
+              >
+                <SafeImage
+                  src={s.image}
+                  alt={s.imageAlt}
+                  className="w-full h-full object-cover object-center"
+                />
+                {/* Subtle bright daylight sheen so bottom-left badge & photo feel crisp */}
+                <div className="absolute inset-0 bg-gradient-to-t from-white/75 via-transparent to-white/15 md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-black/10" />
               </div>
+            ))}
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-[#112A42] leading-[1.08]">
-                Your Gateway to{' '}
-                <span className="font-serif-accent italic font-semibold text-[#00597B]">Global Careers</span> in
-                Aviation, Travel &amp; Hospitality.
-              </h1>
+            {/* Top-left crisp Campus Tag Pill */}
+            <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-br-2xl rounded-tl-xl bg-white/95 backdrop-blur-xs shadow-md border border-slate-200/80">
+              <span className="w-2 h-2 rounded-full bg-[#00597B]" />
+              <span className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[#194061]">
+                Park Street • Kolkata
+              </span>
+            </div>
 
-              <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                Turn your ambition into a confident profession with hands-on APT 360 studio training, Thailand
-                international immersion, short-duration diplomas, and dedicated placement assistance since 2010.
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => navigate('courses')}
-                  className="px-6 py-3.5 rounded-xl bg-[#194061] hover:bg-[#112A42] text-white font-bold text-sm shadow-md shadow-[#194061]/15 transition inline-flex items-center gap-2 cursor-pointer"
-                >
-                  Explore Diploma Programmes
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openModal('callback')}
-                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-[#E8F3F7] border border-slate-300 text-[#194061] font-bold text-sm transition inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <Phone className="w-4 h-4 text-[#00597B]" />
-                  Talk to a Career Advisor
-                </button>
+            {/* Bottom-left Sculpted Years of Excellence Badge (echoing reference badge in APT Navy & Teal) */}
+            <div className="hidden sm:flex absolute bottom-6 left-6 z-20 items-center gap-3 bg-white/92 backdrop-blur-sm rounded-2xl px-4 py-3 shadow-lg border border-slate-200/90">
+              <div className="leading-none">
+                <div className="text-3xl font-black tracking-tight text-[#194061]">
+                  15<span className="text-[#00597B]">+</span>
+                </div>
+                <svg viewBox="0 0 64 10" className="w-12 h-2.5 mt-0.5" fill="none" aria-hidden="true">
+                  <path d="M2 7C18 1 42 1 62 6" stroke="#00597B" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
               </div>
-
-              {/* Interactive Quick Track Selector (Human, tactile micro-interaction) */}
-              <div className="mt-9 pt-6 border-t border-slate-200/90">
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Pick Your Career Track
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate('course-detail', activeHeroCourse.id)}
-                    className="text-xs font-bold text-[#00597B] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    Open {activeHeroCourse.code} Syllabus <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {COURSES_DATA.map((c, i) => {
-                    const active = i === heroTrackIdx;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setHeroTrackIdx(i)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition border cursor-pointer ${
-                          active
-                            ? 'bg-[#00597B] text-white border-[#00597B] shadow-sm'
-                            : 'bg-white text-[#194061] border-slate-200 hover:border-[#00597B]/50'
-                        }`}
-                      >
-                        <span className="font-mono-code mr-1.5">{c.code}</span>
-                        <span className="font-medium opacity-90">{c.shortTag}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-2.5 text-xs text-slate-600">
-                  <strong className="text-[#194061]">{activeHeroCourse.title}</strong> ({activeHeroCourse.duration}) —{' '}
-                  {activeHeroCourse.tagline}
-                </p>
+              <div className="border-l border-slate-300 pl-3 leading-tight">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#194061]">Years of</div>
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#00597B]">Excellence</div>
+                <div className="font-mono-code text-[9px] text-slate-500 mt-0.5">EST. 2010</div>
               </div>
             </div>
 
-            {/* Right Asymmetric Photo + Boarding Credential Composition */}
-            <div className="lg:col-span-5">
-              <div className="relative">
-                {/* Architectural Navy Monolith Accent behind photo (echoes the APT logo block) */}
-                <div className="hidden sm:block absolute -top-4 -right-4 w-36 h-44 rounded-3xl bg-[#194061]" />
+            {/* Mobile bottom concave wave into colored panel */}
+            <svg
+              viewBox="0 0 1440 90"
+              preserveAspectRatio="none"
+              className="md:hidden absolute -bottom-px inset-x-0 w-full h-10 z-20 pointer-events-none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0,40 C420,95 1020,0 1440,55 L1440,90 L0,90 Z"
+                fill={currentSlide.arcFill}
+              />
+            </svg>
+          </div>
 
-                <div className="relative rounded-3xl overflow-hidden border border-slate-200 shadow-2xl bg-white aspect-[4/4.3]">
-                  <SafeImage
-                    src={IMAGES.heroMain}
-                    alt="Aviation and cabin crew career readiness at APT Advantage"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0E253A]/90 via-[#0E253A]/45 to-transparent p-6 text-white">
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <div className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-sky-200">
-                          Park Street • Kolkata
-                        </div>
-                        <div className="text-lg font-bold mt-0.5">Practical Career Training</div>
-                      </div>
-                      <WingStreakAccent className="w-12 h-7 shrink-0" light />
-                    </div>
-                  </div>
+          {/* RIGHT CURVED BRAND PANEL (APT TEAL & DEEP NAVY GRADIENT) */}
+          <div
+            className={`relative w-full md:w-[52%] lg:w-[53%] bg-gradient-to-br ${currentSlide.panelGradient} text-white flex flex-col justify-center px-6 sm:px-10 md:pl-14 lg:pl-20 md:pr-14 py-12 md:py-14 transition-colors duration-700`}
+          >
+            {/* Desktop Sweeping Concave Left Curve Overlay (Exact Reference Geometry) */}
+            <svg
+              viewBox="0 0 140 600"
+              preserveAspectRatio="none"
+              className="hidden md:block absolute top-0 -left-[96px] lg:-left-[116px] w-[98px] lg:w-[118px] h-full z-20 pointer-events-none"
+              aria-hidden="true"
+            >
+              <path
+                d="M140,0 L42,0 C110,185 110,415 2,600 L140,600 Z"
+                fill={currentSlide.arcFill}
+              />
+            </svg>
+
+            {/* Subtle APT 3-stripe diagonal texture inside right panel */}
+            <div className="absolute inset-0 apt-wing-pattern pointer-events-none opacity-65" />
+
+            {/* Top-Right Brand Stat Lockup (matching reference top-right lockup with verified APT facts) */}
+            <div className="relative z-20 flex justify-end mb-6 md:mb-4">
+              <div className="inline-flex items-center gap-2.5 text-right border-b border-white/20 pb-2">
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-200 leading-tight text-right">
+                  <div>{currentSlide.topLines[2]}</div>
+                  <div>{currentSlide.topLines[0]}</div>
+                  <div>{currentSlide.topLines[1]}</div>
                 </div>
-
-                {/* Floating Human Credential Card */}
-                <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-6 bg-white rounded-2xl p-4 shadow-xl border border-slate-200 max-w-[270px]">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#E8F3F7] text-[#00597B] flex items-center justify-center shrink-0 font-extrabold text-sm">
-                      15+
-                    </div>
-                    <div>
-                      <div className="text-sm font-extrabold text-[#112A42]">Years of Excellence</div>
-                      <div className="text-xs text-slate-500">100% Placement Assistance</div>
-                    </div>
-                  </div>
+                <div className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-none">
+                  {currentSlide.topNumber}
                 </div>
               </div>
+            </div>
+
+            {/* Centerpiece Brush-Script Headline + Stacked Double Pill CTAs */}
+            <div className="relative z-20 max-w-lg mx-auto md:mx-0 text-center flex-1 flex flex-col justify-center py-2">
+              <h1
+                key={currentSlide.id}
+                className="font-script-hero text-5xl sm:text-6xl lg:text-[68px] text-white leading-none drop-shadow-sm"
+              >
+                {currentSlide.scriptTitle}
+              </h1>
+
+              <div className="mt-4">
+                <div className="text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-sky-200">
+                  {currentSlide.leadPrefix}
+                </div>
+                <p className="mt-1.5 text-lg sm:text-xl font-bold text-white leading-snug max-w-md mx-auto">
+                  {currentSlide.subtitle}
+                </p>
+              </div>
+
+              <div className="mt-7 flex flex-col items-center gap-3 w-full max-w-xs mx-auto">
+                <button
+                  type="button"
+                  onClick={() => handleHeroAction(currentSlide.primaryAction)}
+                  className="w-full py-3.5 px-6 rounded-full bg-white hover:bg-sky-50 text-[#194061] font-extrabold text-xs sm:text-[13px] tracking-wider shadow-lg transition cursor-pointer"
+                >
+                  {currentSlide.primaryCtaText}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleHeroAction(currentSlide.secondaryAction)}
+                  className="w-full py-3 px-6 rounded-full bg-transparent hover:bg-white/15 border-2 border-white/85 text-white font-bold text-xs sm:text-[13px] tracking-wider transition cursor-pointer"
+                >
+                  {currentSlide.secondaryCtaText}
+                </button>
+              </div>
+            </div>
+
+            {/* Bottom Slider Indicator Dots & Slide Counter */}
+            <div className="relative z-20 mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Go to slide ${idx + 1}: ${s.tabLabel}`}
+                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                      idx === slideIdx ? 'w-8 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="font-mono-code text-[11px] font-semibold text-sky-100">
+                {currentSlide.tabLabel}
+              </span>
             </div>
           </div>
 
-          {/* Clean Hairline 6-Pillar Strip */}
-          <div className="mt-14 pt-6 border-t border-slate-200 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {/* Left / Right Slider Arrow Buttons */}
+          <button
+            type="button"
+            onClick={prevSlide}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#194061] shadow-md flex items-center justify-center transition cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white backdrop-blur-xs border border-white/30 shadow-md flex items-center justify-center transition cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Clean 6-Pillar Trust Strip directly below the Slider */}
+        <div className="bg-[#FAF9F6] border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { icon: Briefcase, label: '100% Placement Assistance' },
-              { icon: Globe, label: 'Thailand Immersion' },
-              { icon: Compass, label: 'APT 360 Practical Lab' },
-              { icon: Award, label: 'Scholarships & EMIs' },
-              { icon: Clock, label: 'Short-Duration Diplomas' },
-              { icon: Plane, label: 'Intl. Paid Internships' },
+              { icon: Briefcase, label: '100% Placement Assistance', page: 'placements' as PageId },
+              { icon: Globe, label: 'Thailand Immersion', page: 'thailand' as PageId },
+              { icon: Compass, label: 'APT 360 Practical Lab', page: 'apt360' as PageId },
+              { icon: Award, label: 'Scholarships & EMIs', page: 'fees' as PageId },
+              { icon: Clock, label: 'Short-Duration Diplomas', page: 'courses' as PageId },
+              { icon: Plane, label: 'Intl. Paid Internships', page: 'internship' as PageId },
             ].map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div key={idx} className="flex items-center gap-2.5 text-slate-700">
-                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 text-[#00597B]">
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => navigate(item.page)}
+                  className="flex items-center gap-2.5 text-left group cursor-pointer"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:border-[#00597B] flex items-center justify-center shrink-0 text-[#00597B] transition">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs font-semibold leading-tight text-[#112A42]">{item.label}</span>
-                </div>
+                  <span className="text-xs font-semibold leading-tight text-[#112A42] group-hover:text-[#00597B] transition">
+                    {item.label}
+                  </span>
+                </button>
               );
             })}
           </div>
